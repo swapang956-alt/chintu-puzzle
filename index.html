@@ -3,311 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chintu aur Bandar: Haat Loot</title>
+  <title>Chintu aur Bandar: Chabi & Jhola</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #1d4ed8, #0f172a 72%);
-      color: #fff;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 12px 12px 62px;
-      overflow-x: hidden;
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(circle at top, #0f766e, #0f172a 72%);
+      color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 10px 56px; overflow-x: hidden;
     }
-    .topbar {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .pill {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 900;
-    }
-    .btn-mini {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.24);
-      border-radius: 999px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
+    .topbar { width: 100%; max-width: 430px; display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .pill, .btn-mini {
+      white-space: nowrap; font-size: 11px; padding: 6px 10px; border-radius: 999px;
+      font-weight: 900; border: 1px solid rgba(255,255,255,0.22); color: #fff;
+      background: rgba(15, 23, 42, 0.85); cursor: pointer;
     }
     .panel {
-      width: 100%;
-      max-width: 440px;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 22px;
-      padding: 14px;
-      backdrop-filter: blur(8px);
+      width: 100%; max-width: 430px; background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 22px; padding: 12px;
       box-shadow: 0 20px 45px rgba(0,0,0,0.35);
     }
     .cast-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-      transition: transform 220ms ease;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 8px; transition: transform 240ms ease;
     }
+    .cast-row.win { transform: scale(1.06) translateY(-4px); }
     .char-card {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 14px;
-      padding: 6px;
-      text-align: center;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+      background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px; padding: 5px; text-align: center;
     }
-    .char-card svg { width: 46px; height: 46px; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45)); }
+    .char-card svg { width: 42px; height: 42px; filter: drop-shadow(0 5px 6px rgba(0,0,0,0.45)); }
     .char-name { font-size: 11px; font-weight: 900; color: #fde047; }
-    .hud-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .hud-box {
-      background: rgba(15, 23, 42, 0.72);
-      border-radius: 12px;
-      padding: 7px 4px;
-      text-align: center;
-    }
-    .hud-box strong { display: block; font-size: 14px; }
-    .hud-box span { font-size: 10px; color: #cbd5e1; font-weight: 800; }
-    .meter-wrap {
-      height: 10px;
-      background: rgba(15, 23, 42, 0.8);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.2);
-      margin-bottom: 10px;
-    }
-    .meter-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #22c55e, #fde047, #ff6b00);
-      transition: width 180ms ease;
-    }
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .box { background: rgba(15,23,42,0.78); border-radius: 12px; padding: 6px 4px; text-align: center; }
+    .box strong { display: block; font-size: 14px; }
+    .box span { font-size: 10px; color: #cbd5e1; font-weight: 800; }
     .board-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: rgba(15, 23, 42, 0.86);
-      border-radius: 18px;
-      padding: 8px;
-      border: 2px solid rgba(255,255,255,0.22);
-      overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 1 / 1;
+      background: rgba(15,23,42,0.9); padding: 8px; border-radius: 18px;
+      border: 2px solid rgba(255,255,255,0.2); overflow: hidden;
     }
     .board-wrap.shake { animation: shake 260ms ease; }
     @keyframes shake {
       0%, 100% { transform: translate(0,0); }
-      25% { transform: translate(-6px, 3px); }
-      75% { transform: translate(6px, -3px); }
+      25% { transform: translate(-5px, 3px); }
+      75% { transform: translate(5px, -3px); }
     }
-    .grid {
-      display: grid;
-      width: 100%;
-      height: 100%;
-      gap: 5px;
+    .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; height: 100%; }
+    .vfx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+    .cell {
+      position: relative; border: 0; border-radius: 12px;
+      background: #1e293b; color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.15);
+      transition: transform 110ms ease;
     }
-    .tile {
-      position: relative;
-      border: 0;
-      border-radius: 12px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.06));
-      box-shadow: inset 0 2px 3px rgba(255,255,255,0.35), 0 4px 0 rgba(15,23,42,0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(20px, 5.4vw, 32px);
-      cursor: pointer;
-      transition: transform 120ms ease;
+    .cell:active { transform: scale(0.94); }
+    .cell.start { background: #0284c7; }
+    .cell.goal { background: #16a34a; }
+    .cell.trap { background: #991b1b; cursor: not-allowed; }
+    .cell.lit { outline: 3px solid #fde047; background: #0f766e; box-shadow: 0 0 12px rgba(253,224,71,0.45); }
+    .cell.hint { outline: 3px solid #22c55e; animation: pulse 700ms infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .pipe {
+      width: 78%; height: 78%; border-radius: 10px;
+      display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr);
     }
-    .tile.sel { outline: 3px solid #fde047; transform: scale(1.06); z-index: 2; }
-    .tile.slip::after {
-      content: "🍌";
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(239, 68, 68, 0.42);
-      border-radius: 12px;
-      font-size: 18px;
-    }
-    .tile.bag::before {
-      content: "🛍️";
-      position: absolute;
-      top: 1px;
-      right: 2px;
-      font-size: 12px;
-    }
-    .vfx-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 6;
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .seg { background: transparent; border-radius: 3px; }
+    .seg.on { background: #fde047; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
     .btn-main {
-      border: 0;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 900;
-      color: #fff;
-      background: linear-gradient(180deg, #ff8524, #ff6b00);
-      border-bottom: 4px solid #c2410c;
-      cursor: pointer;
+      border: 0; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 900; color: #fff;
+      background: linear-gradient(180deg, #ff8524, #ff6b00); border-bottom: 4px solid #c2410c; cursor: pointer;
     }
     .btn-alt {
-      border: 0;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 13px;
-      font-weight: 900;
-      color: #0f172a;
-      background: #fde047;
-      border-bottom: 4px solid #ca8a04;
-      cursor: pointer;
+      border: 0; border-radius: 14px; padding: 12px; font-size: 12px; font-weight: 900; color: #0f172a;
+      background: #fde047; border-bottom: 4px solid #ca8a04; cursor: pointer;
     }
-    .toast {
-      margin-top: 8px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fef08a;
-      min-height: 18px;
+    .toast { margin-top: 7px; text-align: center; font-size: 12px; font-weight: 800; color: #fef08a; min-height: 18px; }
+    .overlay {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(2,6,23,0.82); backdrop-filter: blur(5px); padding: 18px; z-index: 40;
     }
+    .card {
+      width: 100%; max-width: 350px; background: #f8fafc; color: #0f172a;
+      border-radius: 24px; padding: 22px 18px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .tag { display: inline-block; background: #ccfbf1; color: #0f766e; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px; }
+    .card h1 { margin: 8px 0 6px; font-size: 24px; font-weight: 900; }
+    .card p { margin: 0 0 14px; font-size: 13px; color: #475569; font-weight: 700; line-height: 1.45; }
+    .hidden { display: none !important; }
     .ad-banner {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 46px;
-      background: rgba(2, 6, 23, 0.94);
-      border-top: 1px dashed rgba(253, 224, 71, 0.6);
-      color: #fde047;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 800;
-      z-index: 30;
+      position: fixed; left: 0; right: 0; bottom: 0; height: 42px;
+      background: rgba(2,6,23,0.95); border-top: 1px dashed rgba(253,224,71,0.6);
+      color: #fde047; display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 30;
     }
   </style>
 </head>
 <body>
+  <!-- Animated Intro Screen -->
+  <div class="overlay" id="introOverlay">
+    <div class="card">
+      <div class="tag">Masti Toons Hindi • Route Puzzle</div>
+      <div style="font-size:44px;margin:8px 0;">👦 🐒 🐕</div>
+      <h1>Chabi & Jhola</h1>
+      <p>Tiles ghuma kar <b>Chintu (👦)</b> ka rasta <b>Jhola (🛍️)</b> tak jodo. <b>Bandar Trap (🍌)</b> se bacho — har level solvable hai!</p>
+      <button class="btn-main" id="startBtn" style="width:100%;">▶ KHELO</button>
+      <button class="btn-mini" id="introMusicBtn" style="width:100%;margin-top:8px;color:#0f172a;background:#e2e8f0;">🎵 Lobby Music: ON</button>
+    </div>
+  </div>
+
+  <!-- Win Screen -->
+  <div class="overlay hidden" id="winOverlay">
+    <div class="card">
+      <div style="font-size:44px;">🎉</div>
+      <h1 id="winTitle">Level Clear!</h1>
+      <p id="winStats">Moves bache: 0</p>
+      <button class="btn-main" id="nextBtn" style="width:100%;">▶ Agla Level</button>
+    </div>
+  </div>
+
   <div class="topbar">
-    <div class="pill" id="lvlPill">LVL 1 • 10,000+</div>
+    <div class="pill" id="lvlPill">LVL 1</div>
     <div style="display:flex;gap:6px;">
       <button class="btn-mini" id="musicBtn">🎵 Lobby: ON</button>
-      <button class="btn-mini" id="restartBtn">↻</button>
+      <button class="btn-mini" id="resetBtn">↻</button>
     </div>
   </div>
 
   <div class="panel">
-    <!-- 3D-style SVG Trio -->
-    <div class="cast-row" id="homeCast">
+    <!-- 3D-Style Character Trio -->
+    <div class="cast-row" id="castRow">
       <div class="char-card">
-        <svg viewBox="0 0 64 64">
-          <defs><radialGradient id="g1" cx="35%" cy="30%"><stop offset="0%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#ea580c"/></radialGradient></defs>
-          <circle cx="32" cy="34" r="21" fill="url(#g1)"/>
-          <circle cx="25" cy="30" r="3.5" fill="#0f172a"/><circle cx="39" cy="30" r="3.5" fill="#0f172a"/>
-          <path d="M23 41 Q32 49 41 41" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-          <path d="M12 24 Q32 6 52 24" fill="#2563eb"/>
-        </svg>
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="21" fill="#fb923c"/><circle cx="25" cy="30" r="3.5" fill="#0f172a"/><circle cx="39" cy="30" r="3.5" fill="#0f172a"/><path d="M23 41 Q32 49 41 41" stroke="#0f172a" stroke-width="3.5" fill="none"/><path d="M12 24 Q32 6 52 24" fill="#2563eb"/></svg>
         <div class="char-name">Chintu</div>
       </div>
       <div class="char-card">
-        <svg viewBox="0 0 64 64">
-          <defs><radialGradient id="g2" cx="35%" cy="30%"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#451a03"/></radialGradient></defs>
-          <circle cx="12" cy="34" r="8" fill="#78350f"/><circle cx="52" cy="34" r="8" fill="#78350f"/>
-          <circle cx="32" cy="34" r="20" fill="url(#g2)"/>
-          <ellipse cx="32" cy="40" rx="12" ry="9" fill="#fde68a"/>
-          <circle cx="25" cy="30" r="3.2" fill="#0f172a"/><circle cx="39" cy="30" r="3.2" fill="#0f172a"/>
-        </svg>
+        <svg viewBox="0 0 64 64"><circle cx="12" cy="34" r="8" fill="#78350f"/><circle cx="52" cy="34" r="8" fill="#78350f"/><circle cx="32" cy="34" r="20" fill="#92400e"/><ellipse cx="32" cy="40" rx="12" ry="9" fill="#fde68a"/><circle cx="25" cy="30" r="3.2" fill="#0f172a"/><circle cx="39" cy="30" r="3.2" fill="#0f172a"/></svg>
         <div class="char-name">Bandar</div>
       </div>
       <div class="char-card">
-        <svg viewBox="0 0 64 64">
-          <defs><radialGradient id="g3" cx="35%" cy="30%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#b45309"/></radialGradient></defs>
-          <polygon points="16,24 22,8 30,20" fill="#92400e"/><polygon points="48,24 42,8 34,20" fill="#92400e"/>
-          <circle cx="32" cy="35" r="20" fill="url(#g3)"/>
-          <circle cx="25" cy="32" r="3.4" fill="#0f172a"/><circle cx="39" cy="32" r="3.4" fill="#0f172a"/>
-          <ellipse cx="32" cy="41" rx="5" ry="3.5" fill="#0f172a"/>
-        </svg>
+        <svg viewBox="0 0 64 64"><polygon points="16,24 22,8 30,20" fill="#92400e"/><polygon points="48,24 42,8 34,20" fill="#92400e"/><circle cx="32" cy="35" r="20" fill="#eab308"/><circle cx="25" cy="32" r="3.4" fill="#0f172a"/><circle cx="39" cy="32" r="3.4" fill="#0f172a"/><ellipse cx="32" cy="41" rx="5" ry="3.5" fill="#0f172a"/></svg>
         <div class="char-name">Jack</div>
       </div>
     </div>
 
-    <div class="hud-grid">
-      <div class="hud-box"><strong id="scoreVal">0</strong><span>SCORE</span></div>
-      <div class="hud-box"><strong id="movesVal">24</strong><span>MOVES</span></div>
-      <div class="hud-box"><strong id="bagsVal">3</strong><span>JHOLA</span></div>
-      <div class="hud-box"><strong id="bestVal">0</strong><span>BEST</span></div>
+    <div class="hud">
+      <div class="box"><strong id="movesVal">14</strong><span>MOVES</span></div>
+      <div class="box"><strong id="solvedVal">0</strong><span>SOLVED</span></div>
+      <div class="box"><strong id="bestLvlVal">1</strong><span>MAX LVL</span></div>
     </div>
 
-    <div class="meter-wrap"><div class="meter-fill" id="jackMeter"></div></div>
-
     <div class="board-wrap" id="boardWrap">
-      <div class="grid" id="grid"></div>
+      <div class="board" id="board"></div>
       <canvas class="vfx-layer" id="vfxCanvas"></canvas>
     </div>
 
     <div class="controls">
-      <button class="btn-main" id="playBtn">▶ NAYA LEVEL</button>
-      <button class="btn-alt" id="hintBtn">💡 Hint (Test Rewarded)</button>
+      <button class="btn-main" id="checkBtn">✓ Route Check</button>
+      <button class="btn-alt" id="rewardHintBtn">🎬 Reward Hint (+2)</button>
     </div>
-    <div class="toast" id="statusToast">Bandar har 3 move mein kela-chhilka phenkta hai • Jack 100% par saaf karega</div>
+    <div class="toast" id="toast">Tap karke tiles 90° ghumao</div>
   </div>
 
-  <div class="ad-banner" id="adBanner">AdMob Safe Lock: USE_TEST_AD = true • Limited serving clear hone tak real ad OFF</div>
+  <div class="ad-banner">AdMob Safe Lock: USE_TEST_AD = true • Review clear hone tak real ad OFF</div>
 
   <script>
     // AdMob safety lock — keep true until "Requires review / Limited serving" clears
     const USE_TEST_AD = true;
-    const ADMOB_STATE = {
-      approved: false,
-      rewardedUnit: "level_hint_rewarded",
-      canShowRealAds: () => !USE_TEST_AD && ADMOB_STATE.approved
-    };
+    const ADMOB_STATE = { approved: false, rewardedUnit: "puzzle_route_hint_rewarded", canShowRealAds: () => !USE_TEST_AD && ADMOB_STATE.approved };
 
-    const EMOJIS = ["🍌", "🥭", "🍎", "🥥", "🍇", "🍊"];
-    const SAVE_KEY = "chintu_match3_max_v4";
-    const BEST_KEY = "chintu_loot_best_v1";
+    const N = 5, SAVE_KEY = "chintu_route_max_v1";
+    let level = Math.max(1, Number(localStorage.getItem(SAVE_KEY) || 1));
+    let maxLevel = level, solvedCount = 0, moves = 14, active = false, hintIdx = -1;
+    let cells = [];
 
-    let maxLevel = Math.max(1, Number(localStorage.getItem(SAVE_KEY) || 1));
-    let level = maxLevel;
-    let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
-    let size = 6, grid = [], selected = null, score = 0, moves = 24, gameActive = false;
-
-    const RAID_STATE = {
-      bagsLeft: 3,
-      bagsSet: new Set(),
-      slipCells: new Set(),
-      jackCharge: 0,
-      movesSinceBandar: 0
-    };
-
-    // Audio: Lobby tune (auto-stops when play starts) + SFX
+    // Audio
     let audioCtx = null, lobbyOn = true, lobbyTimer = null, noteIdx = 0;
     function ensureAudio() {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -325,16 +199,16 @@
     }
     function startLobbyMusic() {
       stopLobbyMusic();
-      if (!lobbyOn || gameActive) return;
-      const notes = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
+      if (!lobbyOn || active) return;
+      const notes = [440, 554.37, 659.25, 554.37, 740, 659.25, 554.37, 493.88];
       lobbyTimer = setInterval(() => {
-        if (!lobbyOn || gameActive) return;
-        sfx(notes[noteIdx++ % notes.length], notes[noteIdx % notes.length] * 1.01, 0.2, "triangle", 0.04);
-      }, 360);
+        if (!lobbyOn || active) return;
+        sfx(notes[noteIdx++ % notes.length], notes[noteIdx % notes.length] * 1.01, 0.22, "triangle", 0.04);
+      }, 380);
     }
     function stopLobbyMusic() { clearInterval(lobbyTimer); lobbyTimer = null; }
 
-    // VFX Particles
+    // VFX Particles & Floating Text
     const vfxCanvas = document.getElementById("vfxCanvas");
     const vfxCtx = vfxCanvas.getContext("2d");
     let particles = [], floatTexts = [];
@@ -342,12 +216,12 @@
       const r = document.getElementById("boardWrap").getBoundingClientRect();
       vfxCanvas.width = r.width; vfxCanvas.height = r.height;
     }
-    function burst(x, y, col = "#fde047", text = "") {
-      for (let i = 0; i < 16; i++) {
-        const a = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 140;
-        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5, col });
+    function burst(x, y, col = "#fde047", count = 14, text = "") {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 45 + Math.random() * 140;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55, col });
       }
-      if (text) floatTexts.push({ x, y, text, life: 0.9 });
+      if (text) floatTexts.push({ x, y, text, life: 0.95 });
     }
     (function vfxLoop() {
       vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
@@ -361,220 +235,164 @@
       for (let i = floatTexts.length - 1; i >= 0; i--) {
         const f = floatTexts[i]; f.y -= 1.2; f.life -= 0.025;
         if (f.life <= 0) { floatTexts.splice(i, 1); continue; }
-        vfxCtx.globalAlpha = Math.max(0, f.life); vfxCtx.fillStyle = "#fde047";
-        vfxCtx.fillText(f.text, f.x, f.y);
+        vfxCtx.globalAlpha = Math.max(0, f.life); vfxCtx.fillStyle = "#fde047"; vfxCtx.fillText(f.text, f.x, f.y);
       }
-      vfxCtx.globalAlpha = 1;
-      requestAnimationFrame(vfxLoop);
+      vfxCtx.globalAlpha = 1; requestAnimationFrame(vfxLoop);
     })();
 
-    function setCastMood(mood) {
-      const el = document.getElementById("homeCast");
-      el.style.transform = mood === "win" ? "scale(1.06) translateY(-4px)" : "scale(1)";
+    function openings(cell) {
+      if (cell.type === "trap") return [];
+      const base = cell.type === "straight" ? [0, 2] : (cell.type === "curve" ? [0, 1] : [0, 1, 3]);
+      return base.map(d => (d + cell.rot) % 4);
+    }
+    function opposite(d) { return (d + 2) % 4; }
+    function step(idx, d) {
+      const r = Math.floor(idx / N), c = idx % N;
+      if (d === 0 && r > 0) return (r - 1) * N + c;
+      if (d === 1 && c < N - 1) return r * N + (c + 1);
+      if (d === 2 && r < N - 1) return (r + 1) * N + c;
+      if (d === 3 && c > 0) return r * N + (c - 1);
+      return -1;
     }
 
-    function initLevel(lvl) {
-      level = lvl;
-      size = lvl <= 120 ? 6 : (lvl <= 320 ? 7 : 8);
-      moves = Math.max(18, 28 - Math.floor(lvl / 15));
-      score = 0; selected = null; gameActive = true;
-      stopLobbyMusic();
-
-      RAID_STATE.bagsSet.clear();
-      RAID_STATE.slipCells.clear();
-      RAID_STATE.jackCharge = 0;
-      RAID_STATE.movesSinceBandar = 0;
-
-      const bagCount = Math.min(5, 2 + Math.floor(lvl / 5));
-      while (RAID_STATE.bagsSet.size < bagCount) {
-        RAID_STATE.bagsSet.add(`${Math.floor(Math.random() * size)},${Math.floor(Math.random() * size)}`);
+    function computeLit() {
+      const lit = new Set([0]), q = [0];
+      while (q.length) {
+        const cur = q.shift();
+        for (const d of openings(cells[cur])) {
+          const nxt = step(cur, d);
+          if (nxt === -1 || lit.has(nxt) || cells[nxt].type === "trap") continue;
+          if (openings(cells[nxt]).includes(opposite(d))) { lit.add(nxt); q.push(nxt); }
+        }
       }
-      RAID_STATE.bagsLeft = RAID_STATE.bagsSet.size;
-      RAID_STATE.slipCells.add(`0,${size - 1}`);
+      return lit;
+    }
 
-      grid = Array.from({ length: size }, () =>
-        Array.from({ length: size }, () => EMOJIS[Math.floor(Math.random() * EMOJIS.length)])
-      );
-      clearInitialMatches();
+    function buildLevel(lvl, startNow = true) {
+      level = lvl; active = startNow; hintIdx = -1;
+      document.getElementById("castRow").classList.remove("win");
+      if (startNow) stopLobbyMusic();
+      moves = Math.max(10, 18 - Math.floor(lvl / 10));
+
+      const path = [0,1,2,7,6,5,10,11,12,17,22,23,24];
+      const pathSet = new Set(path);
+      const trapCount = Math.min(4, 1 + Math.floor(lvl / 4));
+      const traps = new Set();
+      for (let i = 0; i < N * N && traps.size < trapCount; i++) {
+        if (!pathSet.has(i) && (i + lvl) % 5 === 0) traps.add(i);
+      }
+
+      cells = Array.from({ length: N * N }, (_, i) => {
+        if (traps.has(i)) return { type: "trap", rot: 0 };
+        const types = ["straight", "curve", "tee"];
+        return { type: types[(i + lvl) % types.length], rot: Math.floor(Math.random() * 4) };
+      });
+      cells[0] = { type: "tee", rot: 1 };
+      cells[N * N - 1] = { type: "tee", rot: 3 };
       resizeVfx();
       render();
     }
 
-    function clearInitialMatches() {
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          while ((c >= 2 && grid[r][c] === grid[r][c-1] && grid[r][c] === grid[r][c-2]) ||
-                 (r >= 2 && grid[r][c] === grid[r-1][c] && grid[r][c] === grid[r-2][c])) {
-            grid[r][c] = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    function render() {
+      const lit = computeLit();
+      document.getElementById("lvlPill").textContent = `LVL ${level}`;
+      document.getElementById("movesVal").textContent = moves;
+      document.getElementById("solvedVal").textContent = solvedCount;
+      document.getElementById("bestLvlVal").textContent = maxLevel;
+
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      cells.forEach((cell, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "cell";
+        if (idx === 0) btn.classList.add("start");
+        if (idx === N * N - 1) btn.classList.add("goal");
+        if (cell.type === "trap") {
+          btn.classList.add("trap"); btn.textContent = "🍌";
+        } else {
+          if (lit.has(idx)) btn.classList.add("lit");
+          if (idx === hintIdx) btn.classList.add("hint");
+          const op = openings(cell);
+          const pipe = document.createElement("div"); pipe.className = "pipe";
+          const segs = [{ r:0,c:1,d:0 },{ r:1,c:2,d:1 },{ r:2,c:1,d:2 },{ r:1,c:0,d:3 },{ r:1,c:1,d:-1 }];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const s = document.createElement("div"); s.className = "seg";
+              const match = segs.find(x => x.r === r && x.c === c);
+              if (match && (match.d === -1 || op.includes(match.d))) s.classList.add("on");
+              pipe.appendChild(s);
+            }
           }
+          btn.appendChild(pipe);
+          if (idx === 0) btn.insertAdjacentHTML("beforeend", "<span style='position:absolute;font-size:12px;'>👦</span>");
+          if (idx === N * N - 1) btn.insertAdjacentHTML("beforeend", "<span style='position:absolute;font-size:12px;'>🛍️</span>");
+          btn.onclick = () => rotateCell(idx);
         }
-      }
-    }
+        board.appendChild(btn);
+      });
 
-    function findMatches() {
-      const set = new Set();
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size - 2; c++) {
-          const v = grid[r][c];
-          if (v && v === grid[r][c+1] && v === grid[r][c+2]) {
-            let k = c; while (k < size && grid[r][k] === v) { set.add(`${r},${k}`); k++; }
-          }
-        }
-      }
-      for (let c = 0; c < size; c++) {
-        for (let r = 0; r < size - 2; r++) {
-          const v = grid[r][c];
-          if (v && v === grid[r+1][c] && v === grid[r+2][c]) {
-            let k = r; while (k < size && grid[k][c] === v) { set.add(`${k},${c}`); k++; }
-          }
-        }
-      }
-      return set;
-    }
-
-    function resolveMatches() {
-      let combo = 0;
-      while (true) {
-        const m = findMatches();
-        if (!m.size) break;
-        combo++;
-        score += m.size * 25 * combo;
-        RAID_STATE.jackCharge = Math.min(100, RAID_STATE.jackCharge + m.size * 9);
-
-        m.forEach(key => {
-          const [r, c] = key.split(",").map(Number);
-          RAID_STATE.bagsSet.delete(key);
-          for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-            RAID_STATE.slipCells.delete(`${r+dr},${c+dc}`);
-          }
-          const cellW = vfxCanvas.width / size, cellH = vfxCanvas.height / size;
-          burst((c + 0.5) * cellW, (r + 0.5) * cellH, "#fde047", combo > 1 ? `${combo}x!` : "+");
-          grid[r][c] = null;
-        });
-        RAID_STATE.bagsLeft = RAID_STATE.bagsSet.size;
-        sfx(520 + combo * 90, 880, 0.12, "triangle");
-
-        // Gravity refill
-        for (let c = 0; c < size; c++) {
-          let write = size - 1;
-          for (let r = size - 1; r >= 0; r--) {
-            if (grid[r][c]) { grid[write][c] = grid[r][c]; if (write !== r) grid[r][c] = null; write--; }
-          }
-          for (let r = write; r >= 0; r--) grid[r][c] = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
-        }
-      }
-
-      // Bandar throws slip every 3 moves
-      RAID_STATE.movesSinceBandar++;
-      if (RAID_STATE.movesSinceBandar >= 3 && RAID_STATE.slipCells.size < 4) {
-        RAID_STATE.movesSinceBandar = 0;
-        const sr = Math.floor(Math.random() * size), sc = Math.floor(Math.random() * size);
-        RAID_STATE.slipCells.add(`${sr},${sc}`);
-        document.getElementById("statusToast").textContent = "🐒 Bandar ne naya kela-chhilka phenka!";
-      }
-
-      // Jack Guard clears 1 slip at 100%
-      if (RAID_STATE.jackCharge >= 100) {
-        RAID_STATE.jackCharge = 0;
-        const firstSlip = RAID_STATE.slipCells.values().next().value;
-        if (firstSlip) RAID_STATE.slipCells.delete(firstSlip);
-        document.getElementById("boardWrap").classList.add("shake");
-        setTimeout(() => document.getElementById("boardWrap").classList.remove("shake"), 280);
-        burst(vfxCanvas.width / 2, vfxCanvas.height / 2, "#38bdf8", "JACK BARK!");
-        sfx(240, 720, 0.2, "sawtooth", 0.07);
-        document.getElementById("statusToast").textContent = "🐕 Jack ne 1 slip saaf kar diya!";
-      }
-    }
-
-    function onTileClick(r, c) {
-      if (!gameActive) return;
-      const key = `${r},${c}`;
-      if (!selected) { selected = { r, c }; sfx(420, 520, 0.05); render(); return; }
-      const dist = Math.abs(selected.r - r) + Math.abs(selected.c - c);
-      if (dist !== 1) { selected = { r, c }; render(); return; }
-
-      const tmp = grid[selected.r][selected.c];
-      grid[selected.r][selected.c] = grid[r][c];
-      grid[r][c] = tmp;
-
-      const hadSlip = RAID_STATE.slipCells.has(`${selected.r},${selected.c}`) || RAID_STATE.slipCells.has(key);
-      if (!findMatches().size) {
-        grid[r][c] = grid[selected.r][selected.c];
-        grid[selected.r][selected.c] = tmp;
-        selected = null;
-        sfx(220, 150, 0.08);
-        render();
-        return;
-      }
-
-      selected = null;
-      moves -= hadSlip ? 2 : 1;
-      resolveMatches();
-
-      if (RAID_STATE.bagsLeft === 0) {
-        gameActive = false;
-        setCastMood("win");
+      if (active && lit.has(N * N - 1)) {
+        active = false; solvedCount++;
         maxLevel = Math.max(maxLevel, level + 1);
         localStorage.setItem(SAVE_KEY, String(maxLevel));
-        if (score > bestScore) { bestScore = score; localStorage.setItem(BEST_KEY, String(bestScore)); }
-        document.getElementById("statusToast").textContent = `🎉 Loot Poori! Level ${level} clear!`;
+        document.getElementById("castRow").classList.add("win");
+        document.getElementById("boardWrap").classList.add("shake");
+        setTimeout(() => document.getElementById("boardWrap").classList.remove("shake"), 280);
+        burst(vfxCanvas.width / 2, vfxCanvas.height / 2, "#fde047", 28, "SOLVED!");
+        sfx(523, 1046, 0.25, "triangle", 0.08);
+        document.getElementById("winTitle").textContent = `Level ${level} Solved!`;
+        document.getElementById("winStats").textContent = `Moves bache: ${moves} • Max Level: ${maxLevel}`;
+        setTimeout(() => document.getElementById("winOverlay").classList.remove("hidden"), 420);
         startLobbyMusic();
-      } else if (moves <= 0) {
-        gameActive = false;
-        if (score > bestScore) { bestScore = score; localStorage.setItem(BEST_KEY, String(bestScore)); }
-        document.getElementById("statusToast").textContent = "⏰ Moves khatam! Naya Level ya Hint try karein.";
+      }
+    }
+
+    function rotateCell(idx) {
+      if (!active || moves <= 0) return;
+      cells[idx].rot = (cells[idx].rot + 1) % 4;
+      moves--; hintIdx = -1;
+      const r = Math.floor(idx / N), c = idx % N;
+      burst((c + 0.5) * (vfxCanvas.width / N), (r + 0.5) * (vfxCanvas.height / N), "#fde047", 6);
+      sfx(380, 560, 0.06, "triangle");
+      if (moves <= 0 && !computeLit().has(N * N - 1)) {
+        active = false;
+        document.getElementById("toast").textContent = "⏰ Moves khatam! Reward Hint (+2) ya Reset dabao.";
         startLobbyMusic();
       }
       render();
     }
 
-    function render() {
-      document.getElementById("lvlPill").textContent = `LVL ${level} • 10,000+`;
-      document.getElementById("scoreVal").textContent = score;
-      document.getElementById("movesVal").textContent = moves;
-      document.getElementById("bagsVal").textContent = RAID_STATE.bagsLeft;
-      document.getElementById("bestVal").textContent = bestScore;
-      document.getElementById("jackMeter").style.width = `${RAID_STATE.jackCharge}%`;
-
-      const gridEl = document.getElementById("grid");
-      gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-      gridEl.innerHTML = "";
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const btn = document.createElement("button");
-          btn.className = "tile";
-          const key = `${r},${c}`;
-          if (selected && selected.r === r && selected.c === c) btn.classList.add("sel");
-          if (RAID_STATE.slipCells.has(key)) btn.classList.add("slip");
-          if (RAID_STATE.bagsSet.has(key)) btn.classList.add("bag");
-          btn.textContent = grid[r][c] || "";
-          btn.onclick = () => onTileClick(r, c);
-          gridEl.appendChild(btn);
-        }
-      }
+    function syncMusic() {
+      document.getElementById("musicBtn").textContent = lobbyOn ? "🎵 Lobby: ON" : "🔇 Lobby: OFF";
+      document.getElementById("introMusicBtn").textContent = lobbyOn ? "🎵 Lobby Music: ON" : "🔇 Lobby Music: OFF";
     }
 
-    document.getElementById("playBtn").onclick = () => { setCastMood("idle"); initLevel(level); };
-    document.getElementById("restartBtn").onclick = () => initLevel(level);
-    document.getElementById("musicBtn").onclick = () => {
-      lobbyOn = !lobbyOn;
-      document.getElementById("musicBtn").textContent = lobbyOn ? "🎵 Lobby: ON" : "🔇 Lobby: OFF";
-      if (lobbyOn && !gameActive) startLobbyMusic(); else stopLobbyMusic();
+    document.getElementById("startBtn").onclick = () => {
+      document.getElementById("introOverlay").classList.add("hidden");
+      buildLevel(level, true);
     };
-    document.getElementById("hintBtn").onclick = () => {
-      if (!ADMOB_STATE.canShowRealAds()) {
-        moves += 3;
-        document.getElementById("statusToast").textContent = `Test Rewarded (${ADMOB_STATE.rewardedUnit}) → +3 Moves`;
-        render();
-      }
+    document.getElementById("nextBtn").onclick = () => {
+      document.getElementById("winOverlay").classList.add("hidden");
+      buildLevel(level + 1, true);
     };
+    document.getElementById("resetBtn").onclick = () => buildLevel(level, true);
+    document.getElementById("checkBtn").onclick = () => {
+      const ok = computeLit().has(N * N - 1);
+      document.getElementById("toast").textContent = ok ? "✅ Rasta juda hua hai!" : "❌ Rasta abhi adhoora hai — tiles ghumao.";
+    };
+    document.getElementById("rewardHintBtn").onclick = () => {
+      if (!ADMOB_STATE.canShowRealAds()) moves += 2;
+      hintIdx = [1,2,7,6,5,10,11,12,17,22,23].find(i => cells[i].type !== "trap" && !computeLit().has(i)) ?? 1;
+      active = true; stopLobbyMusic();
+      document.getElementById("toast").textContent = `💡 Test Reward (${ADMOB_STATE.rewardedUnit}) → +2 Moves & glow!`;
+      render();
+    };
+    const toggleMusic = () => { lobbyOn = !lobbyOn; syncMusic(); if (lobbyOn && !active) startLobbyMusic(); else stopLobbyMusic(); };
+    document.getElementById("musicBtn").onclick = toggleMusic;
+    document.getElementById("introMusicBtn").onclick = toggleMusic;
 
-    initLevel(maxLevel);
-    gameActive = false;
-    startLobbyMusic();
-    document.addEventListener("pointerdown", () => {
-      if (!gameActive && lobbyOn && !lobbyTimer) startLobbyMusic();
-    }, { once: true });
+    buildLevel(level, false);
+    document.addEventListener("pointerdown", () => { if (!active && lobbyOn && !lobbyTimer) startLobbyMusic(); }, { once: true });
     document.addEventListener("visibilitychange", () => { if (document.hidden) stopLobbyMusic(); });
   </script>
 </body>
