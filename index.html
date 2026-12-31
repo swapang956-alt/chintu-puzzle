@@ -90,7 +90,7 @@
     <div class="card">
       <div style="font-size:44px;">👦 🐒 🐕</div>
       <h1>Chintu aur Bandar</h1>
-      <p>Pehle <b>🍌 Slip</b> ke paas match karke rasta saaf karo, phir <b>🛍️ Jhola</b> todo. Jack 100% par madad karega!</p>
+      <p><b>🛍️ Jhola</b> par ya uske <b>bagal</b> mein match karo — dono se tootega! <b>🍌 Slip</b> se bacho, Jack 100% par madad karega.</p>
       <button class="btn-main" id="startBtn" style="width:100%;">▶ KHELO</button>
       <button class="btn-mini" id="introMusicBtn" style="width:100%;margin-top:8px;color:#0f172a;background:#e2e8f0;">🎵 Lobby Music: ON</button>
     </div>
@@ -290,7 +290,11 @@
         m.forEach(key => {
           const [r, c] = key.split(",").map(Number);
           RAID.bags.delete(key);
-          for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) RAID.slips.delete(`${r+dr},${c+dc}`);
+          for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+            const adj = `${r+dr},${c+dc}`;
+            RAID.slips.delete(adj);
+            RAID.bags.delete(adj);
+          }
           burst((c + 0.5) * (vfxCanvas.width / size), (r + 0.5) * (vfxCanvas.height / size), "#fde047", combo > 1 ? `${combo}x!` : "+");
           grid[r][c] = null;
         });
@@ -304,7 +308,6 @@
         }
       }
 
-      // Mind-twist: Bandar throws slip every 4 moves (fair, solvable)
       RAID.bandarMoves++;
       if (RAID.bandarMoves >= 4 && RAID.slips.size < 3) {
         RAID.bandarMoves = 0;
@@ -316,6 +319,8 @@
         RAID.jack = 0;
         const firstSlip = RAID.slips.values().next().value;
         if (firstSlip) RAID.slips.delete(firstSlip);
+        const firstBag = RAID.bags.values().next().value;
+        if (firstBag) { RAID.bags.delete(firstBag); RAID.bagsLeft = RAID.bags.size; }
         document.getElementById("boardWrap").classList.add("shake");
         setTimeout(() => document.getElementById("boardWrap").classList.remove("shake"), 260);
         burst(vfxCanvas.width / 2, vfxCanvas.height / 2, "#38bdf8", "JACK CLEAR!");
