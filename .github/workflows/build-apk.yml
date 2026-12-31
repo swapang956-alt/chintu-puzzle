@@ -22,7 +22,7 @@ jobs:
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p, encoding="utf-8").read()
-              tag = "<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-3244626656917979~6843936751\"/>"
+          tag = "<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-3244626656917979~6843936751\"/>"
           if tag not in s:
               s = s.replace("</application>", tag + "\n</application>", 1)
               open(p, "w", encoding="utf-8").write(s)
