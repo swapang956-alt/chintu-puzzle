@@ -1,317 +1,415 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chintu aur Bandar: Puzzle Masti</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chintu aur Bandar: Puzzle Masti (30 Levels)</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg-top: #38bdf8;
+      --bg-mid: #fef3c7;
+      --bg-bot: #bbf7d0;
+      --panel: rgba(255, 255, 255, 0.93);
+      --ink: #1e293b;
+      --accent: #ff6b00;
+      --accent-dark: #c2410c;
+      --ok: #16a34a;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: linear-gradient(160deg, #1b263b, #0d1b2a);
-      color: #f8fafc;
       min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.7), transparent 42%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 54%, var(--bg-bot) 100%);
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
+      overflow-x: hidden;
     }
     .app {
       width: 100%;
-      max-width: 520px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
-    }
-    h1 { margin: 0 0 4px; font-size: 1.35rem; text-align: center; }
-    .sub { text-align: center; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 12px; }
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-    .box {
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 8px;
-      font-size: 0.88rem;
-    }
-    .controls {
+      max-width: 460px;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hud {
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      border: 2px solid rgba(255,255,255,0.85);
     }
-    button {
-      flex: 1;
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
+    .brand strong { display: block; font-size: 15px; font-weight: 900; line-height: 1.1; }
+    .brand span { font-size: 11px; color: #475569; font-weight: 700; }
+    .pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(15,23,42,0.08);
     }
-    #hintBtn { background: #f59e0b; color: #111827; }
-    #resetBtn { background: #334155; color: #f8fafc; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .pill.combo {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #451a03;
+      border-color: #d97706;
+    }
+    .board-wrap {
+      background: var(--panel);
+      border-radius: 26px;
+      padding: 14px;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.18);
+      border: 2px solid rgba(255,255,255,0.85);
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
     .grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      touch-action: none;
     }
-    .card {
+    .tile {
       aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
+      border: 2px solid rgba(30,41,59,0.08);
+      border-bottom: 5px solid #cbd5e1;
+      box-shadow: 0 8px 16px rgba(15,23,42,0.12);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 1.45rem;
+      font-weight: 900;
       cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease;
       user-select: none;
-      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .card span { font-size: 0.68rem; margin-top: 2px; color: #e2e8f0; }
-    .card.open, .card.matched { background: #0f766e; border-color: #5eead4; }
-    .card.peek { background: #92400e; border-color: #fbbf24; }
-    #statusEl {
-      min-height: 36px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.85rem;
-      color: #fde68a;
+    .tile:active { transform: translateY(3px) scale(0.97); border-bottom-width: 2px; }
+    .tile .emo { font-size: clamp(18px, 5vw, 30px); line-height: 1; }
+    .tile .num { font-size: 10px; color: #64748b; margin-top: 2px; }
+    .tile.empty {
+      background: rgba(148,163,184,0.18);
+      border: 2px dashed rgba(100,116,139,0.35);
+      border-bottom-width: 2px;
+      box-shadow: inset 0 4px 10px rgba(15,23,42,0.08);
+      cursor: default;
+    }
+    .tile.correct-pos {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 2px rgba(22,163,74,0.22);
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 15px;
+      padding: 11px 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:active { transform: translateY(2px); }
+    .btn-primary {
+      background: linear-gradient(180deg, #ff8524, var(--accent));
+      color: #fff;
+      border-bottom: 4px solid var(--accent-dark);
+    }
+    .btn-sec {
+      background: #e2e8f0;
+      color: var(--ink);
+      border-bottom: 4px solid #94a3b8;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+    }
+    .modal.show { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 26px;
+      padding: 22px;
+      width: 100%;
+      max-width: 360px;
       text-align: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.28);
+    }
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 40;
+      animation: fall 1.2s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(540deg); opacity: 0; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>Chintu aur Bandar: Puzzle Masti</h1>
-    <div class="sub">Chintu, Bandar aur Jack ke saath Jodi Milao</div>
-
     <div class="hud">
-      <div class="box">Level: <strong id="levelEl">1/10</strong></div>
-      <div class="box">Pairs: <strong id="pairsEl">0/0</strong></div>
-      <div class="box">Time: <strong id="timeEl">45s</strong></div>
+      <div class="brand">
+        <strong>Chintu aur Bandar</strong>
+        <span>Masti Toons Hindi • Level <span id="lvlLabel">1</span>/30</span>
+      </div>
+      <div class="pills">
+        <div class="pill" id="sizeBadge">3×3</div>
+        <div class="pill" id="timerBadge">⏱ 90s</div>
+        <div class="pill combo" id="comboBadge" style="display:none;">🔥 2x</div>
+      </div>
     </div>
 
-    <div class="controls">
-      <button id="hintBtn" type="button">Peek Hint (Ad)</button>
-      <button id="resetBtn" type="button">Restart</button>
+    <div class="board-wrap">
+      <div class="meta">
+        <span id="statusText">Slide karke 1→N lagao!</span>
+        <span id="movesText">Moves: 0</span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="actions">
+        <button class="btn-sec" id="prevBtn">◀ Prev</button>
+        <button class="btn-primary" id="hintBtn">💡 Smart Slide</button>
+        <button class="btn-sec" id="nextBtn">Next ▶</button>
+      </div>
     </div>
+  </div>
 
-    <div id="gridEl" class="grid"></div>
-    <div id="statusEl">Tayyar hain? Jodi milayein!</div>
+  <div class="modal" id="winModal">
+    <div class="modal-card">
+      <div style="font-size:40px;" id="starsText">⭐⭐⭐</div>
+      <h2 style="margin:8px 0 4px;">Level Clear!</h2>
+      <p id="winSummary" style="margin:0 0 14px;color:#475569;font-weight:700;"></p>
+      <button class="btn-primary" style="width:100%;" id="modalNextBtn">Agla Level ▶</button>
+    </div>
   </div>
 
   <script>
-    const REWARDED_AD_UNIT_ID = 'ca-app-pub-3244626656917979/9633751621';
-    const TEST_REWARDED_AD_UNIT_ID = 'ca-app-pub-3940256099942544/5224354917';
-    const USE_TEST_AD = true; // Test ad confirm hone ke baad false kar dein
-
-    const ITEMS = [
-      { id: 'chintu', icon: '🧒', label: 'Chintu' },
-      { id: 'bandar', icon: '🐒', label: 'Bandar' },
-      { id: 'jack', icon: '🐶', label: 'Jack' },
-      { id: 'samosa', icon: '🥟', label: 'Samosa' },
-      { id: 'mango', icon: '🥭', label: 'Aam' },
-      { id: 'banana', icon: '🍌', label: 'Kela' },
-      { id: 'apple', icon: '🍎', label: 'Seb' },
-      { id: 'icecream', icon: '🍨', label: 'Ice Cream' }
-    ];
-
-    const LEVELS = [
-      { pairs: 2, time: 40 },
-      { pairs: 3, time: 45 },
-      { pairs: 4, time: 50 },
-      { pairs: 4, time: 45 },
-      { pairs: 6, time: 65 },
-      { pairs: 6, time: 60 },
-      { pairs: 6, time: 55 },
-      { pairs: 8, time: 80 },
-      { pairs: 8, time: 75 },
-      { pairs: 8, time: 70 }
-    ];
-
-    const gridEl = document.getElementById('gridEl');
-    const levelEl = document.getElementById('levelEl');
-    const pairsEl = document.getElementById('pairsEl');
-    const timeEl = document.getElementById('timeEl');
-    const statusEl = document.getElementById('statusEl');
-    const hintBtn = document.getElementById('hintBtn');
-
-    let levelIdx = 0;
-    let deck = [];
-    let first = null;
-    let matchedCount = 0;
-    let lock = false;
-    let timerId = null;
-    let timeLeft = 45;
-    let admobInitialized = false;
-
-    function shuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+    // AdMob safety lock: keep true until "Requires review / Limited serving" clears
+    const USE_TEST_AD = true;
+    const ADMOB_STATE = {
+      approved: false,
+      rewardedUnit: "level_hint_rewarded",
+      canShowRealAds() {
+        return !USE_TEST_AD && this.approved;
       }
-      return copy;
+    };
+
+    const ICONS = [
+      "🐒","👦","🐕","🍌","🥭","🍎","🏏","⚽","🍦","🍕","🎉","⭐",
+      "🚂","🎈","🥁","👑","🦊","🦉","🐯","🍉","🍇","🍪","🚀","🎯"
+    ];
+
+    const LEVELS = Array.from({ length: 30 }, (_, i) => {
+      const level = i + 1;
+      const size = level <= 10 ? 3 : (level <= 20 ? 4 : 5);
+      const time = size === 3 ? 85 + level * 4 : (size === 4 ? 140 + (level - 10) * 8 : 220 + (level - 20) * 12);
+      return { level, size, time };
+    });
+
+    let currentLevel = 1;
+    let board = [];
+    let moves = 0;
+    let combo = 0;
+    let timeLeft = 90;
+    let timerId = null;
+    let touchStart = null;
+
+    const gridEl = document.getElementById("grid");
+    const lvlLabel = document.getElementById("lvlLabel");
+    const sizeBadge = document.getElementById("sizeBadge");
+    const timerBadge = document.getElementById("timerBadge");
+    const comboBadge = document.getElementById("comboBadge");
+    const movesText = document.getElementById("movesText");
+    const winModal = document.getElementById("winModal");
+
+    function spawnConfetti() {
+      const colors = ["#ff6b00","#facc15","#22c55e","#38bdf8","#ec4899"];
+      for (let i = 0; i < 28; i++) {
+        const d = document.createElement("div");
+        d.className = "confetti";
+        d.style.left = Math.random() * 100 + "vw";
+        d.style.background = colors[i % colors.length];
+        d.style.animationDelay = (Math.random() * 0.25) + "s";
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 1500);
+      }
     }
 
-    function startLevel(idx) {
-      clearInterval(timerId);
-      levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
-      const cfg = LEVELS[levelIdx];
-      const chosen = ITEMS.slice(0, cfg.pairs);
-      deck = shuffle([...chosen, ...chosen].map((item, k) => ({
-        uid: `${item.id}-${k}-${Math.random()}`,
-        id: item.id,
-        icon: item.icon,
-        label: item.label,
-        open: false,
-        matched: false
-      })));
+    function isSolvable(arr, size) {
+      const flat = arr.filter(x => x !== 0);
+      let inv = 0;
+      for (let i = 0; i < flat.length; i++) {
+        for (let j = i + 1; j < flat.length; j++) {
+          if (flat[i] > flat[j]) inv++;
+        }
+      }
+      if (size % 2 === 1) return inv % 2 === 0;
+      const emptyRowFromBottom = size - Math.floor(arr.indexOf(0) / size);
+      return (inv + emptyRowFromBottom) % 2 === 1;
+    }
 
-      first = null;
-      matchedCount = 0;
-      lock = false;
+    function makeBoard(size) {
+      const total = size * size;
+      const solved = Array.from({ length: total }, (_, i) => (i + 1) % total);
+      let arr = [...solved];
+      do {
+        arr = [...solved];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      } while (!isSolvable(arr, size) || arr.every((v, i) => v === solved[i]));
+      return arr;
+    }
+
+    function startLevel(lvl) {
+      currentLevel = Math.max(1, Math.min(30, lvl));
+      const cfg = LEVELS[currentLevel - 1];
+      clearInterval(timerId);
+      board = makeBoard(cfg.size);
+      moves = 0;
+      combo = 0;
       timeLeft = cfg.time;
 
-      const cols = cfg.pairs <= 4 ? 4 : 4;
-      gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      lvlLabel.textContent = currentLevel;
+      sizeBadge.textContent = `${cfg.size}×${cfg.size}`;
+      movesText.textContent = "Moves: 0";
+      timerBadge.textContent = `⏱ ${timeLeft}s`;
+      comboBadge.style.display = "none";
+      gridEl.style.gridTemplateColumns = `repeat(${cfg.size}, 1fr)`;
+      render();
 
-      levelEl.textContent = `${levelIdx + 1}/${LEVELS.length}`;
-      pairsEl.textContent = `0/${cfg.pairs}`;
-      timeEl.textContent = `${timeLeft}s`;
-      statusEl.textContent = `Level ${levelIdx + 1} shuru!`;
-
-      render(false);
       timerId = setInterval(() => {
-        timeLeft -= 1;
-        timeEl.textContent = `${timeLeft}s`;
+        timeLeft--;
+        timerBadge.textContent = `⏱ ${timeLeft}s`;
         if (timeLeft <= 0) {
           clearInterval(timerId);
-          lock = true;
-          statusEl.textContent = 'Time khatam! Restart dabayein.';
+          startLevel(currentLevel);
         }
       }, 1000);
     }
 
-    function render(peek = false) {
-      gridEl.innerHTML = '';
-      deck.forEach((card, i) => {
-        const div = document.createElement('div');
-        const show = card.open || card.matched || peek;
-        div.className = 'card'
-          + (card.matched ? ' matched' : show ? ' open' : '')
-          + (peek && !card.matched ? ' peek' : '');
-        div.innerHTML = show
-          ? `${card.icon}<span>${card.label}</span>`
-          : `?<span>Tap</span>`;
-        div.onclick = () => onCardClick(i);
-        gridEl.appendChild(div);
+    function render() {
+      const cfg = LEVELS[currentLevel - 1];
+      gridEl.innerHTML = "";
+      board.forEach((val, idx) => {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        if (val === 0) {
+          tile.classList.add("empty");
+        } else {
+          if (val === idx + 1) tile.classList.add("correct-pos");
+          const emo = ICONS[(val - 1) % ICONS.length];
+          tile.innerHTML = `<div class="emo">${emo}</div><div class="num">${val}</div>`;
+          tile.onclick = () => trySlide(idx, cfg.size);
+          tile.addEventListener("touchstart", e => {
+            touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, idx };
+          }, { passive: true });
+          tile.addEventListener("touchend", e => {
+            if (!touchStart || touchStart.idx !== idx) return;
+            const dx = e.changedTouches[0].clientX - touchStart.x;
+            const dy = e.changedTouches[0].clientY - touchStart.y;
+            if (Math.hypot(dx, dy) > 16) trySlide(idx, cfg.size);
+            touchStart = null;
+          });
+        }
+        gridEl.appendChild(tile);
       });
     }
 
-    function onCardClick(i) {
-      const card = deck[i];
-      if (lock || card.open || card.matched) return;
-      card.open = true;
-      render(false);
+    function trySlide(idx, size) {
+      const emptyIdx = board.indexOf(0);
+      const r1 = Math.floor(idx / size), c1 = idx % size;
+      const r2 = Math.floor(emptyIdx / size), c2 = emptyIdx % size;
+      if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
 
-      if (first === null) {
-        first = i;
-        return;
-      }
+      const wasCorrect = board[idx] === idx + 1;
+      [board[idx], board[emptyIdx]] = [board[emptyIdx], board[idx]];
+      moves++;
+      movesText.textContent = `Moves: ${moves}`;
 
-      const prev = deck[first];
-      if (prev.id === card.id) {
-        prev.matched = true;
-        card.matched = true;
-        matchedCount += 2;
-        first = null;
-        pairsEl.textContent = `${matchedCount / 2}/${deck.length / 2}`;
-        render(false);
-
-        if (matchedCount === deck.length) {
-          clearInterval(timerId);
-          if (levelIdx < LEVELS.length - 1) {
-            statusEl.textContent = 'Mast! Agla level khul raha hai...';
-            setTimeout(() => startLevel(levelIdx + 1), 1000);
-          } else {
-            statusEl.textContent = 'Mubarak! 10/10 Finale complete!';
-          }
+      if (!wasCorrect && board[emptyIdx] === emptyIdx + 1) {
+        combo++;
+        if (combo >= 2) {
+          comboBadge.style.display = "inline-flex";
+          comboBadge.textContent = `🔥 ${combo}x`;
         }
       } else {
-        lock = true;
-        setTimeout(() => {
-          prev.open = false;
-          card.open = false;
-          first = null;
-          lock = false;
-          render(false);
-        }, 650);
-      }
-    }
-
-    function triggerPeek() {
-      if (lock) return;
-      lock = true;
-      render(true);
-      setTimeout(() => {
-        lock = false;
-        render(false);
-      }, 1400);
-    }
-
-    async function showRewardedHintAd() {
-      const cap = window.Capacitor;
-      const admob = cap && cap.Plugins && cap.Plugins.AdMob;
-      const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
-
-      if (!isNative || !admob || typeof admob.prepareRewardVideoAd !== 'function' || typeof admob.showRewardVideoAd !== 'function') {
-        statusEl.textContent = 'Preview mode: Peek Hint unlock.';
-        triggerPeek();
-        return;
+        combo = 0;
+        comboBadge.style.display = "none";
       }
 
-      hintBtn.disabled = true;
-      statusEl.textContent = 'Rewarded ad load ho rahi hai...';
-
-      try {
-        if (!admobInitialized && typeof admob.initialize === 'function') {
-          await admob.initialize({ initializeForTesting: USE_TEST_AD });
-          admobInitialized = true;
-        }
-        await admob.prepareRewardVideoAd({
-          adId: USE_TEST_AD ? TEST_REWARDED_AD_UNIT_ID : REWARDED_AD_UNIT_ID,
-          isTesting: USE_TEST_AD
-        });
-        const reward = await admob.showRewardVideoAd();
-        if (reward) {
-          statusEl.textContent = 'Ad complete! Peek Hint unlock.';
-          triggerPeek();
-        } else {
-          statusEl.textContent = 'Ad poora nahi hua.';
-        }
-      } catch (err) {
-        console.error('Rewarded ad error:', err);
-        statusEl.textContent = 'Ad abhi load nahi hua (review/test check karein).';
-      } finally {
-        hintBtn.disabled = false;
-      }
+      render();
+      if (board.every((v, i) => v === (i + 1) % (size * size))) finishLevel();
     }
 
-    hintBtn.onclick = showRewardedHintAd;
-    document.getElementById('resetBtn').onclick = () => startLevel(levelIdx);
+    function finishLevel() {
+      clearInterval(timerId);
+      spawnConfetti();
+      const cfg = LEVELS[currentLevel - 1];
+      const par = cfg.size === 3 ? 32 : (cfg.size === 4 ? 75 : 140);
+      const stars = moves <= par ? "⭐⭐⭐" : (moves <= par * 1.5 ? "⭐⭐" : "⭐");
+      document.getElementById("starsText").textContent = stars;
+      document.getElementById("winSummary").textContent = `Level ${currentLevel}/30 clear in ${moves} moves (${timeLeft}s left).`;
+      winModal.classList.add("show");
+    }
 
-    startLevel(0);
+    document.getElementById("hintBtn").onclick = () => {
+      // Test-mode smart hint; real rewarded ad stays gated by ADMOB_STATE.canShowRealAds()
+      const cfg = LEVELS[currentLevel - 1];
+      const emptyIdx = board.indexOf(0);
+      const r2 = Math.floor(emptyIdx / cfg.size), c2 = emptyIdx % cfg.size;
+      const neighbors = board.map((v, i) => ({ v, i })).filter(({ v, i }) => {
+        if (v === 0) return false;
+        const r1 = Math.floor(i / cfg.size), c1 = i % cfg.size;
+        return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+      });
+      if (!neighbors.length) return;
+      neighbors.sort((a, b) => {
+        const targetA = a.v - 1, targetB = b.v - 1;
+        const distA = Math.abs(Math.floor(targetA / cfg.size) - r2) + Math.abs((targetA % cfg.size) - c2);
+        const distB = Math.abs(Math.floor(targetB / cfg.size) - r2) + Math.abs((targetB % cfg.size) - c2);
+        return distA - distB;
+      });
+      trySlide(neighbors[0].i, cfg.size);
+    };
+
+    document.getElementById("prevBtn").onclick = () => startLevel(currentLevel - 1);
+    document.getElementById("nextBtn").onclick = () => startLevel(currentLevel + 1);
+    document.getElementById("modalNextBtn").onclick = () => {
+      winModal.classList.remove("show");
+      startLevel(currentLevel < 30 ? currentLevel + 1 : 1);
+    };
+
+    startLevel(1);
   </script>
 </body>
 </html>
