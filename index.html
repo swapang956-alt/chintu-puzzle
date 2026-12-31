@@ -7,129 +7,198 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; background: #0f172a; color: #f8fafc;
-      display: flex; justify-content: center; align-items: center; padding: 14px;
+      margin: 0;
+      background: linear-gradient(160deg, #1b263b, #0d1b2a);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
     }
     .app {
-      width: 100%; max-width: 440px; background: #1e293b; border-radius: 18px;
-      padding: 16px; box-shadow: 0 14px 36px rgba(0,0,0,.45);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
     }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .title { font-weight: 800; font-size: 16px; color: #fbbf24; }
-    .meta { font-size: 13px; color: #cbd5e1; }
-    .bar {
-      display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+    h1 { margin: 0 0 4px; font-size: 1.35rem; text-align: center; }
+    .sub { text-align: center; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 12px; }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .box {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.88rem;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     button {
-      border: 0; border-radius: 10px; padding: 10px 12px; font-weight: 700;
-      cursor: pointer; font-size: 13px;
+      flex: 1;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
-    .btn-hint { background: #10b981; color: #052e16; flex: 1; }
-    .btn-reset { background: #334155; color: #f8fafc; }
+    #hintBtn { background: #f59e0b; color: #111827; }
+    #resetBtn { background: #334155; color: #f8fafc; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .grid {
-      display: grid; gap: 10px; margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .card {
-      aspect-ratio: 1 / 1; border-radius: 14px; background: #334155;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      font-size: 28px; cursor: pointer; user-select: none; border: 2px solid transparent;
-      transition: transform .15s ease, background .15s ease;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .card span { font-size: 11px; color: #e2e8f0; margin-top: 4px; font-weight: 600; }
-    .card.open, .card.matched { background: #fef3c7; color: #0f172a; }
-    .card.open span, .card.matched span { color: #334155; }
-    .card.matched { border-color: #10b981; background: #dcfce7; }
-    .card.peek { border-color: #38bdf8; background: #e0f2fe; color: #0f172a; }
-    .status {
-      margin-top: 12px; font-size: 13px; color: #fde68a; min-height: 20px; text-align: center;
+    .card span { font-size: 0.68rem; margin-top: 2px; color: #e2e8f0; }
+    .card.open, .card.matched { background: #0f766e; border-color: #5eead4; }
+    .card.peek { background: #92400e; border-color: #fbbf24; }
+    #statusEl {
+      min-height: 36px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      color: #fde68a;
+      text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="top">
-      <div>
-        <div class="title">Chintu aur Bandar: Puzzle Masti</div>
-        <div class="meta" id="modeLabel">Jodi Milao • Level 1 / 10</div>
-      </div>
-      <div class="meta" id="timerLabel">⏱ 60s</div>
+    <h1>Chintu aur Bandar: Puzzle Masti</h1>
+    <div class="sub">Chintu, Bandar aur Jack ke saath Jodi Milao</div>
+
+    <div class="hud">
+      <div class="box">Level: <strong id="levelEl">1/10</strong></div>
+      <div class="box">Pairs: <strong id="pairsEl">0/0</strong></div>
+      <div class="box">Time: <strong id="timeEl">45s</strong></div>
     </div>
 
-    <div class="bar">
-      <button class="btn-hint" id="hintBtn">Peek Hint (Ad)</button>
-      <button class="btn-reset" id="resetBtn">Reset</button>
+    <div class="controls">
+      <button id="hintBtn" type="button">Peek Hint (Ad)</button>
+      <button id="resetBtn" type="button">Restart</button>
     </div>
 
-    <div class="grid" id="grid"></div>
-    <div class="status" id="status"></div>
+    <div id="gridEl" class="grid"></div>
+    <div id="statusEl">Tayyar hain? Jodi milayein!</div>
   </div>
 
   <script>
-    const PAIRS = [
+    const REWARDED_AD_UNIT_ID = 'ca-app-pub-3244626656917979/9633751621';
+    const TEST_REWARDED_AD_UNIT_ID = 'ca-app-pub-3940256099942544/5224354917';
+    const USE_TEST_AD = true; // Test ad confirm hone ke baad false kar dein
+
+    const ITEMS = [
       { id: 'chintu', icon: '🧒', label: 'Chintu' },
       { id: 'bandar', icon: '🐒', label: 'Bandar' },
-      { id: 'jack',   icon: '🐶', label: 'Jack' },
+      { id: 'jack', icon: '🐶', label: 'Jack' },
       { id: 'samosa', icon: '🥟', label: 'Samosa' },
-      { id: 'mango',  icon: '🥭', label: 'Aam' },
-      { id: 'cycle',  icon: '🚲', label: 'Cycle' },
-      { id: 'laddu',  icon: '🟡', label: 'Laddu' },
-      { id: 'chai',   icon: '☕', label: 'Chai' }
+      { id: 'mango', icon: '🥭', label: 'Aam' },
+      { id: 'banana', icon: '🍌', label: 'Kela' },
+      { id: 'apple', icon: '🍎', label: 'Seb' },
+      { id: 'icecream', icon: '🍨', label: 'Ice Cream' }
     ];
 
     const LEVELS = [
-      { pairs: 2, cols: 2, time: 45, mode: 'Jodi Milao' },
-      { pairs: 2, cols: 2, time: 40, mode: 'Tasveer Jodi' },
-      { pairs: 3, cols: 3, time: 55, mode: 'Jodi Milao' },
-      { pairs: 3, cols: 3, time: 50, mode: 'Tasveer Jodi' },
-      { pairs: 4, cols: 4, time: 65, mode: 'Jodi Milao' },
-      { pairs: 4, cols: 4, time: 60, mode: 'Tasveer Jodi' },
-      { pairs: 6, cols: 4, time: 80, mode: 'Jodi Milao' },
-      { pairs: 6, cols: 4, time: 75, mode: 'Tasveer Jodi' },
-      { pairs: 8, cols: 4, time: 95, mode: 'Jodi Milao' },
-      { pairs: 8, cols: 4, time: 90, mode: '4×4 Finale' }
+      { pairs: 2, time: 40 },
+      { pairs: 3, time: 45 },
+      { pairs: 4, time: 50 },
+      { pairs: 4, time: 45 },
+      { pairs: 6, time: 65 },
+      { pairs: 6, time: 60 },
+      { pairs: 6, time: 55 },
+      { pairs: 8, time: 80 },
+      { pairs: 8, time: 75 },
+      { pairs: 8, time: 70 }
     ];
 
-    let levelIdx = 0, deck = [], first = null, lock = false, matchedCount = 0, timeLeft = 60, timerId = null;
+    const gridEl = document.getElementById('gridEl');
+    const levelEl = document.getElementById('levelEl');
+    const pairsEl = document.getElementById('pairsEl');
+    const timeEl = document.getElementById('timeEl');
+    const statusEl = document.getElementById('statusEl');
+    const hintBtn = document.getElementById('hintBtn');
 
-    const gridEl = document.getElementById('grid');
-    const modeEl = document.getElementById('modeLabel');
-    const timerEl = document.getElementById('timerLabel');
-    const statusEl = document.getElementById('status');
+    let levelIdx = 0;
+    let deck = [];
+    let first = null;
+    let matchedCount = 0;
+    let lock = false;
+    let timerId = null;
+    let timeLeft = 45;
+    let admobInitialized = false;
 
     function shuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return a;
+      return copy;
     }
 
     function startLevel(idx) {
       clearInterval(timerId);
-      levelIdx = idx;
-      const lvl = LEVELS[levelIdx];
+      levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+      const cfg = LEVELS[levelIdx];
+      const chosen = ITEMS.slice(0, cfg.pairs);
+      deck = shuffle([...chosen, ...chosen].map((item, k) => ({
+        uid: `${item.id}-${k}-${Math.random()}`,
+        id: item.id,
+        icon: item.icon,
+        label: item.label,
+        open: false,
+        matched: false
+      })));
+
       first = null;
-      lock = false;
       matchedCount = 0;
-      timeLeft = lvl.time;
+      lock = false;
+      timeLeft = cfg.time;
 
-      modeEl.textContent = `${lvl.mode} • Level ${levelIdx + 1} / 10`;
-      timerEl.textContent = `⏱ ${timeLeft}s`;
-      statusEl.textContent = 'Jodi milao! Sab cards match karo.';
+      const cols = cfg.pairs <= 4 ? 4 : 4;
+      gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
 
-      const chosen = PAIRS.slice(0, lvl.pairs);
-      deck = shuffle([...chosen, ...chosen].map((item, i) => ({ ...item, uid: i, open: false, matched: false })));
-      gridEl.style.gridTemplateColumns = `repeat(${lvl.cols}, 1fr)`;
-      render();
+      levelEl.textContent = `${levelIdx + 1}/${LEVELS.length}`;
+      pairsEl.textContent = `0/${cfg.pairs}`;
+      timeEl.textContent = `${timeLeft}s`;
+      statusEl.textContent = `Level ${levelIdx + 1} shuru!`;
 
+      render(false);
       timerId = setInterval(() => {
-        timeLeft--;
-        timerEl.textContent = `⏱ ${timeLeft}s`;
+        timeLeft -= 1;
+        timeEl.textContent = `${timeLeft}s`;
         if (timeLeft <= 0) {
           clearInterval(timerId);
-          statusEl.textContent = 'Time up! Reset dabakar dobara khele.';
           lock = true;
+          statusEl.textContent = 'Time khatam! Restart dabayein.';
         }
       }, 1000);
     }
@@ -139,8 +208,12 @@
       deck.forEach((card, i) => {
         const div = document.createElement('div');
         const show = card.open || card.matched || peek;
-        div.className = 'card' + (card.matched ? ' matched' : show ? ' open' : '') + (peek && !card.matched ? ' peek' : '');
-        div.innerHTML = show ? `${card.icon}<span>${card.label}</span>` : `❓<span>Tap</span>`;
+        div.className = 'card'
+          + (card.matched ? ' matched' : show ? ' open' : '')
+          + (peek && !card.matched ? ' peek' : '');
+        div.innerHTML = show
+          ? `${card.icon}<span>${card.label}</span>`
+          : `?<span>Tap</span>`;
         div.onclick = () => onCardClick(i);
         gridEl.appendChild(div);
       });
@@ -150,7 +223,7 @@
       const card = deck[i];
       if (lock || card.open || card.matched) return;
       card.open = true;
-      render();
+      render(false);
 
       if (first === null) {
         first = i;
@@ -163,14 +236,16 @@
         card.matched = true;
         matchedCount += 2;
         first = null;
-        render();
+        pairsEl.textContent = `${matchedCount / 2}/${deck.length / 2}`;
+        render(false);
+
         if (matchedCount === deck.length) {
           clearInterval(timerId);
           if (levelIdx < LEVELS.length - 1) {
             statusEl.textContent = 'Mast! Agla level khul raha hai...';
-            setTimeout(() => startLevel(levelIdx + 1), 900);
+            setTimeout(() => startLevel(levelIdx + 1), 1000);
           } else {
-            statusEl.textContent = '🏆 Mubarak! 4×4 Finale complete!';
+            statusEl.textContent = 'Mubarak! 10/10 Finale complete!';
           }
         }
       } else {
@@ -180,26 +255,10 @@
           card.open = false;
           first = null;
           lock = false;
-          render();
+          render(false);
         }, 650);
       }
     }
-
-    document.getElementById('hintBtn').onclick = () => {
-      const admob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-      if (admob && typeof admob.showRewardVideoAd === 'function') {
-        statusEl.textContent = 'Rewarded ad check ho raha hai...';
-        admob.showRewardVideoAd().then(() => {
-          triggerPeek();
-        }).catch(() => {
-          statusEl.textContent = 'Ad abhi load nahi hua — Peek Hint preview chalaya.';
-          triggerPeek();
-        });
-      } else {
-        statusEl.textContent = 'AdMob bridge active nahi hai — Peek Hint preview chalaya.';
-        triggerPeek();
-      }
-    };
 
     function triggerPeek() {
       if (lock) return;
@@ -211,7 +270,47 @@
       }, 1400);
     }
 
+    async function showRewardedHintAd() {
+      const cap = window.Capacitor;
+      const admob = cap && cap.Plugins && cap.Plugins.AdMob;
+      const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+
+      if (!isNative || !admob || typeof admob.prepareRewardVideoAd !== 'function' || typeof admob.showRewardVideoAd !== 'function') {
+        statusEl.textContent = 'Preview mode: Peek Hint unlock.';
+        triggerPeek();
+        return;
+      }
+
+      hintBtn.disabled = true;
+      statusEl.textContent = 'Rewarded ad load ho rahi hai...';
+
+      try {
+        if (!admobInitialized && typeof admob.initialize === 'function') {
+          await admob.initialize({ initializeForTesting: USE_TEST_AD });
+          admobInitialized = true;
+        }
+        await admob.prepareRewardVideoAd({
+          adId: USE_TEST_AD ? TEST_REWARDED_AD_UNIT_ID : REWARDED_AD_UNIT_ID,
+          isTesting: USE_TEST_AD
+        });
+        const reward = await admob.showRewardVideoAd();
+        if (reward) {
+          statusEl.textContent = 'Ad complete! Peek Hint unlock.';
+          triggerPeek();
+        } else {
+          statusEl.textContent = 'Ad poora nahi hua.';
+        }
+      } catch (err) {
+        console.error('Rewarded ad error:', err);
+        statusEl.textContent = 'Ad abhi load nahi hua (review/test check karein).';
+      } finally {
+        hintBtn.disabled = false;
+      }
+    }
+
+    hintBtn.onclick = showRewardedHintAd;
     document.getElementById('resetBtn').onclick = () => startLevel(levelIdx);
+
     startLevel(0);
   </script>
 </body>
