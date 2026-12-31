@@ -6,7 +6,7 @@
   <title>Chintu aur Bandar: Puzzle Masti</title>
   <style>
     :root {
-      --panel: rgba(255, 255, 255, 0.92);
+      --panel: rgba(255, 255, 255, 0.94);
       --ink: #0f172a;
       --accent: #ff6b00;
       --accent-dark: #c2410c;
@@ -44,7 +44,6 @@
       position: absolute;
       background: rgba(255,255,255,0.72);
       border-radius: 999px;
-      filter: blur(1px);
       animation: drift linear infinite;
     }
     .cloud.c1 { width: 150px; height: 42px; top: 14%; left: -180px; animation-duration: 28s; }
@@ -57,18 +56,34 @@
       height: 34%;
       border-radius: 55% 45% 0 0 / 70% 70% 0 0;
       background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
-      box-shadow: 0 -10px 30px rgba(0,0,0,0.12);
     }
-    @keyframes drift {
-      from { transform: translateX(0); }
-      to { transform: translateX(145vw); }
+    @keyframes drift { from { transform: translateX(0); } to { transform: translateX(145vw); } }
+    @keyframes pulseSun { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+    /* 3D-style Character Trio */
+    .trio-3d {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      margin: 8px 0 6px;
+      perspective: 700px;
     }
-    @keyframes pulseSun {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
+    .char-3d {
+      width: 82px;
+      height: 88px;
+      filter: drop-shadow(0 12px 10px rgba(15, 23, 42, 0.25));
+      transform: rotateY(-8deg) rotateX(6deg);
+      animation: charBob 2.4s ease-in-out infinite;
+    }
+    .char-3d:nth-child(2) { transform: translateY(-6px) scale(1.06); animation-delay: -0.6s; }
+    .char-3d:nth-child(3) { transform: rotateY(8deg) rotateX(6deg); animation-delay: -1.2s; }
+    @keyframes charBob {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -6px; }
     }
 
-    /* Pre-Game Intro Reel Overlay */
+    /* Intro Overlay */
     .intro-overlay {
       position: fixed;
       inset: 0;
@@ -85,12 +100,8 @@
       width: 100%;
       max-width: 420px;
       aspect-ratio: 9 / 14;
-      max-height: 74vh;
+      max-height: 72vh;
       border-radius: 26px;
-      overflow: hidden;
-      position: relative;
-      border: 2px solid rgba(255,255,255,0.2);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
       background: linear-gradient(180deg, #0369a1 0%, #38bdf8 55%, #15803d 100%);
       display: flex;
       flex-direction: column;
@@ -98,122 +109,33 @@
       justify-content: center;
       text-align: center;
       padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
     }
-    .intro-cast {
-      font-size: 64px;
-      animation: castPop 1.8s ease-in-out infinite alternate;
-    }
-    .intro-title {
-      margin: 14px 0 6px;
-      font-size: 26px;
-      font-weight: 900;
-      text-shadow: 0 6px 18px rgba(0,0,0,0.35);
-    }
-    .intro-sub {
-      font-size: 13px;
-      opacity: 0.92;
-      font-weight: 700;
-    }
-    .intro-bar {
-      width: 76%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.25);
-      overflow: hidden;
-      margin-top: 22px;
-    }
-    .intro-bar > div {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #fde047, #ff6b00);
-      animation: introFill 4.2s linear forwards;
-    }
-    .intro-btns {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .skip-btn {
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    @keyframes castPop {
-      from { transform: scale(0.92) translateY(6px); }
-      to { transform: scale(1.08) translateY(-8px); }
-    }
-    @keyframes introFill {
-      to { width: 100%; }
-    }
+    .intro-bar { width: 76%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.25); overflow: hidden; margin-top: 18px; }
+    .intro-bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #ff6b00); animation: introFill 4.2s linear forwards; }
+    @keyframes introFill { to { width: 100%; } }
+    .intro-btns { display: flex; gap: 10px; margin-top: 14px; }
+    .skip-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 9px 18px; font-weight: 800; cursor: pointer; }
 
-    /* App Layout */
-    .app {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px;
-    }
-    .card {
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      border-radius: 24px;
-      padding: 16px;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
-      border: 2px solid rgba(255,255,255,0.9);
-      position: relative;
-    }
+    /* Main App */
+    .app { width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 12px; }
+    .card { background: var(--panel); border-radius: 24px; padding: 16px; box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22); border: 2px solid rgba(255,255,255,0.9); }
     .home { text-align: center; }
-    .badge {
-      display: inline-block;
-      background: #ffedd5;
-      color: #c2410c;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-    .hero-duo { font-size: 52px; margin: 10px 0 6px; }
-    h1 { margin: 0; font-size: 24px; font-weight: 900; }
-    .sub { margin: 6px 0 14px; font-size: 13px; color: #475569; font-weight: 700; }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .badge { display: inline-block; background: #ffedd5; color: #c2410c; font-weight: 800; font-size: 11px; padding: 5px 12px; border-radius: 999px; }
+    h1 { margin: 4px 0; font-size: 24px; font-weight: 900; }
+    .sub { margin: 0 0 12px; font-size: 13px; color: #475569; font-weight: 700; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .stat-box { background: #f8fafc; border-radius: 14px; padding: 8px; border: 1px solid #e2e8f0; }
     .stat-box strong { display: block; font-size: 15px; }
     .stat-box span { font-size: 10px; color: #64748b; font-weight: 800; }
 
-    .hud {
-      background: var(--panel);
-      border-radius: 18px;
-      padding: 9px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      box-shadow: 0 8px 20px rgba(15,23,42,0.16);
-    }
+    .hud { background: var(--panel); border-radius: 18px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .brand strong { display: block; font-size: 13px; font-weight: 900; }
     .brand span { font-size: 11px; color: #475569; font-weight: 700; }
     .pills { display: flex; gap: 5px; align-items: center; }
     .pill { background: #f1f5f9; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .pill.combo { background: #fde047; color: #451a03; }
-    .icon-btn {
-      background: #e2e8f0;
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 800;
-      border: 0;
-      cursor: pointer;
-    }
+    .icon-btn { background: #e2e8f0; color: var(--ink); border-radius: 999px; padding: 5px 9px; font-size: 12px; font-weight: 800; border: 0; cursor: pointer; }
     .progress-wrap { background: rgba(255,255,255,0.85); border-radius: 999px; height: 11px; overflow: hidden; margin: 8px 0; }
     .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #facc15, #ff6b00); transition: width 200ms ease; }
     .meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 8px; }
@@ -221,7 +143,7 @@
     .cell {
       aspect-ratio: 1 / 1;
       border-radius: 12px;
-      background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
+      background: radial-gradient(circle at 30% 24%, #ffffff 0%, #fff7ed 58%, #fed7aa 100%);
       border: 2px solid rgba(30,41,59,0.08);
       border-bottom: 4px solid #cbd5e1;
       display: flex;
@@ -234,48 +156,40 @@
     }
     .grid.size-7 .cell { font-size: clamp(16px, 5vw, 25px); border-radius: 10px; }
     .grid.size-8 .cell { font-size: clamp(14px, 4.2vw, 21px); border-radius: 9px; border-bottom-width: 3px; }
-    .cell.selected { border-color: var(--accent); background: #ffedd5; transform: scale(1.08); }
+    .cell.selected { border-color: var(--accent); transform: scale(1.08); }
     .cell.matched { transform: scale(0.15) rotate(25deg); opacity: 0; }
     .cell.hint { border-color: var(--ok); box-shadow: 0 0 0 3px rgba(22,163,74,0.35); }
     .cell.shake { animation: shakeCell 220ms ease; }
-    @keyframes shakeCell {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
+    @keyframes shakeCell { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+    /* Test Ad Slot (no real ad until approval) */
+    .ad-slot {
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fde047;
+      border: 1px dashed rgba(253, 224, 71, 0.65);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
     }
 
-    #vfxCanvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 45;
-    }
-    .float-pop {
-      position: fixed;
-      font-weight: 900;
-      font-size: 18px;
-      color: #fff;
-      text-shadow: 0 3px 10px rgba(0,0,0,0.45);
-      pointer-events: none;
-      z-index: 46;
-      animation: floatUp 750ms ease-out forwards;
-    }
-    @keyframes floatUp {
-      from { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
-      to { transform: translate(-50%, -52px) scale(1.25); opacity: 0; }
-    }
+    #vfxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
+    .float-pop { position: fixed; font-weight: 900; font-size: 18px; color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,0.45); pointer-events: none; z-index: 46; animation: floatUp 750ms ease-out forwards; }
+    @keyframes floatUp { from { transform: translate(-50%,0) scale(0.8); opacity: 1; } to { transform: translate(-50%,-52px) scale(1.25); opacity: 0; } }
 
     .actions { display: grid; grid-template-columns: 0.9fr 1.4fr 0.9fr; gap: 7px; margin-top: 10px; }
     button { border: 0; border-radius: 13px; padding: 11px 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
     button:active { transform: translateY(2px); }
     .btn-primary { background: linear-gradient(180deg, #ff8524, var(--accent)); color: #fff; border-bottom: 4px solid var(--accent-dark); }
     .btn-sec { background: #e2e8f0; color: var(--ink); border-bottom: 4px solid #94a3b8; }
-    .toast { text-align: center; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.86); padding: 6px 10px; border-radius: 10px; margin-top: 8px; }
+    .toast { text-align: center; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.88); padding: 6px 10px; border-radius: 10px; margin-top: 8px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <audio id="introMusic" src="intro.mp3" preload="auto"></audio>
+  <audio id="introMusic" src="intro.mp3" preload="auto" loop></audio>
 
   <div class="bg-scene">
     <div class="sun"></div>
@@ -285,24 +199,42 @@
   </div>
   <canvas id="vfxCanvas"></canvas>
 
-  <!-- Intro Reel (Music plays only before game starts) -->
+  <!-- SVG 3D-style Character Template -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <radialGradient id="furGrad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#f59e0b" />
+        <stop offset="100%" stop-color="#78350f" />
+      </radialGradient>
+      <radialGradient id="skinGrad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#fde68a" />
+        <stop offset="100%" stop-color="#d97706" />
+      </radialGradient>
+      <radialGradient id="dogGrad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#fff7ed" />
+        <stop offset="100%" stop-color="#9a3412" />
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <!-- Intro Overlay -->
   <div class="intro-overlay" id="introOverlay">
     <div class="intro-stage">
-      <div class="intro-cast">🐒 👦 🐕</div>
-      <div class="intro-title">Chintu aur Bandar</div>
-      <div class="intro-sub">Masti Toons Hindi • Jungle Match-3</div>
+      <div class="trio-3d" id="introCast"></div>
+      <h2 style="margin:10px 0 4px;font-size:24px;font-weight:900;">Chintu aur Bandar</h2>
+      <div style="font-size:13px;font-weight:700;opacity:.92;">Masti Toons Hindi • 3D-Style Edition</div>
       <div class="intro-bar"><div></div></div>
     </div>
     <div class="intro-btns">
-      <button class="skip-btn" id="enableIntroAudioBtn">🔊 Intro Audio</button>
+      <button class="skip-btn" id="enableIntroAudioBtn">🔊 Music On</button>
       <button class="skip-btn" id="skipIntroBtn">Skip Intro ▶</button>
     </div>
   </div>
 
   <div class="app">
     <section class="card home" id="homeScreen">
-      <div class="badge">Masti Toons Hindi • Original Edition</div>
-      <div class="hero-duo">🐒 👦 🐕</div>
+      <div class="badge">Masti Toons Hindi • 3D-Style</div>
+      <div class="trio-3d" id="homeCast"></div>
       <h1>Puzzle Masti</h1>
       <p class="sub">Procedural Levels • Slide/Match SFX • Safe Test Ads</p>
       <div class="stats-row">
@@ -311,7 +243,7 @@
         <div class="stat-box"><strong>TEST</strong><span>ADMOB LOCK</span></div>
       </div>
       <button class="btn-primary" style="width:100%;" id="playBtn">▶ KHELO (Level <span id="playLevelNum">1</span>)</button>
-      <button class="btn-sec" style="width:100%;margin-top:8px;" id="replayIntroBtn">🎬 Intro + Music Dekho</button>
+      <button class="btn-sec" style="width:100%;margin-top:8px;" id="lobbyMusicBtn">🔊 Lobby Music: ON</button>
     </section>
 
     <section id="gameScreen" class="hidden">
@@ -323,7 +255,7 @@
         <div class="pills">
           <div class="pill" id="movesBadge">Moves: 22</div>
           <div class="pill combo" id="comboBadge" style="display:none;">🔥 2x</div>
-          <button class="icon-btn" id="sfxToggleBtn" title="SFX Toggle">🔊</button>
+          <button class="icon-btn" id="sfxToggleBtn">🔊</button>
         </div>
       </div>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
@@ -339,112 +271,150 @@
           <button class="btn-sec" id="shuffleBtn">🔀 Shuffle</button>
         </div>
       </div>
-      <div class="toast" id="statusToast">AdMob Safety Lock: USE_TEST_AD = true</div>
+      <div class="ad-slot" id="adSlot">AdMob Test Mode (USE_TEST_AD = true) • Review clear hone tak real ad hidden</div>
+      <div class="toast" id="statusToast">Slide & Match SFX Active</div>
     </section>
   </div>
 
   <script>
-    // Keep true until AdMob "Requires review / Limited serving" clears
+    // AdMob safety lock until "Requires review / Limited serving" clears
     const USE_TEST_AD = true;
     const ADMOB_STATE = { approved: false, rewardedUnit: "level_hint_rewarded", canShowRealAds: () => !USE_TEST_AD && ADMOB_STATE.approved };
 
+    function render3DCast() {
+      const markup = `
+        <svg class="char-3d" viewBox="0 0 100 100">
+          <ellipse cx="50" cy="92" rx="30" ry="6" fill="rgba(0,0,0,0.22)"/>
+          <circle cx="22" cy="52" r="14" fill="url(#furGrad)"/>
+          <circle cx="78" cy="52" r="14" fill="url(#furGrad)"/>
+          <circle cx="50" cy="52" r="32" fill="url(#furGrad)"/>
+          <ellipse cx="50" cy="60" rx="22" ry="17" fill="#fef3c7"/>
+          <circle cx="39" cy="46" r="5.5" fill="#fff"/><circle cx="39" cy="46" r="2.8" fill="#0f172a"/>
+          <circle cx="61" cy="46" r="5.5" fill="#fff"/><circle cx="61" cy="46" r="2.8" fill="#0f172a"/>
+          <path d="M38 64 Q50 75 62 64" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <svg class="char-3d" viewBox="0 0 100 100">
+          <ellipse cx="50" cy="92" rx="30" ry="6" fill="rgba(0,0,0,0.22)"/>
+          <circle cx="50" cy="53" r="32" fill="url(#skinGrad)"/>
+          <path d="M18 46 Q50 10 82 46 Q66 34 50 38 Q34 34 18 46 Z" fill="#1e293b"/>
+          <circle cx="38" cy="50" r="5" fill="#fff"/><circle cx="38" cy="50" r="2.6" fill="#0f172a"/>
+          <circle cx="62" cy="50" r="5" fill="#fff"/><circle cx="62" cy="50" r="2.6" fill="#0f172a"/>
+          <path d="M39 66 Q50 75 61 66" stroke="#9a3412" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <svg class="char-3d" viewBox="0 0 100 100">
+          <ellipse cx="50" cy="92" rx="30" ry="6" fill="rgba(0,0,0,0.22)"/>
+          <ellipse cx="22" cy="56" rx="11" ry="22" fill="#7c2d12"/>
+          <ellipse cx="78" cy="56" rx="11" ry="22" fill="#7c2d12"/>
+          <circle cx="50" cy="54" r="30" fill="url(#dogGrad)"/>
+          <circle cx="39" cy="48" r="5" fill="#fff"/><circle cx="39" cy="48" r="2.6" fill="#0f172a"/>
+          <circle cx="61" cy="48" r="5" fill="#fff"/><circle cx="61" cy="48" r="2.6" fill="#0f172a"/>
+          <ellipse cx="50" cy="59" rx="7" ry="5" fill="#0f172a"/>
+          <path d="M42 68 Q50 77 58 68" stroke="#7c2d12" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      `;
+      document.getElementById("introCast").innerHTML = markup;
+      document.getElementById("homeCast").innerHTML = markup;
+    }
+
     const CANDIES = ["🐒", "👦", "🐕", "🍌", "🥭", "🍎", "🍦"];
-    const STORAGE_KEY = "chintu_match3_max_v3";
+    const STORAGE_KEY = "chintu_match3_max_v4";
     let maxUnlocked = Number(localStorage.getItem(STORAGE_KEY) || 1);
     let currentLevel = maxUnlocked;
     let board = [], selected = null, hintPair = [], score = 0, movesLeft = 22, combo = 0, busy = false, touchStart = null, introTimer = null;
 
-    // Intro Music (only before game starts; stops on game start)
+    // Lobby/Intro Music (plays before game starts; stops on game start)
     const introMusic = document.getElementById("introMusic");
-    function playIntroMusic() {
-      if (!introMusic) return;
-      introMusic.currentTime = 0;
-      introMusic.volume = 0.85;
-      introMusic.play().catch(() => {});
-    }
-    function stopIntroMusic() {
-      if (!introMusic) return;
-      introMusic.pause();
-      introMusic.currentTime = 0;
+    let lobbyMusicEnabled = true;
+    let lobbyTuneTimer = null;
+
+    function playLobbySynthStep() {
+      if (!lobbyMusicEnabled) return;
+      const ctx = ensureAudio(true);
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 659.25, 880, 783.99];
+      const step = (playLobbySynthStep._i = ((playLobbySynthStep._i || 0) + 1) % notes.length);
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(notes[step], now);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.25);
     }
 
-    // Slide & Match SFX only (no continuous background loop during gameplay)
-    let audioCtx = null;
-    let sfxEnabled = true;
-    function ensureAudio() {
-      if (!sfxEnabled) return null;
+    function playLobbyMusic() {
+      stopLobbyMusic();
+      if (!lobbyMusicEnabled) return;
+      const fallback = () => {
+        clearInterval(lobbyTuneTimer);
+        playLobbySynthStep();
+        lobbyTuneTimer = setInterval(playLobbySynthStep, 340);
+      };
+      if (!introMusic) return fallback();
+      introMusic.volume = 0.85;
+      introMusic.play().catch(fallback);
+    }
+
+    function stopLobbyMusic() {
+      clearInterval(lobbyTuneTimer);
+      lobbyTuneTimer = null;
+      if (!introMusic) return;
+      try { introMusic.pause(); introMusic.currentTime = 0; } catch {}
+    }
+
+    // Gameplay Slide & Match SFX only
+    let audioCtx = null, sfxEnabled = true;
+    function ensureAudio(ignoreSfxToggle = false) {
+      if (!ignoreSfxToggle && !sfxEnabled) return null;
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
     function playSlideSound() {
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const ctx = ensureAudio(); if (!ctx) return;
+      const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(260, now);
-      osc.frequency.exponentialRampToValueAtTime(430, now + 0.08);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 0.1);
+      osc.frequency.setValueAtTime(260, now); osc.frequency.exponentialRampToValueAtTime(430, now + 0.08);
+      gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.1);
     }
     function playMatchSound(comboStep = 1) {
-      const ctx = ensureAudio();
-      if (!ctx) return;
+      const ctx = ensureAudio(); if (!ctx) return;
       const notes = [523.25, 659.25, 783.99, 1046.5];
       const base = notes[Math.min(comboStep - 1, notes.length - 1)];
       [base, base * 1.25].forEach((freq, idx) => {
-        const now = ctx.currentTime + idx * 0.06;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.23);
+        const now = ctx.currentTime + idx * 0.06, osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.23);
       });
     }
 
-    // Particle VFX
-    const vfxCanvas = document.getElementById("vfxCanvas");
-    const vfxCtx = vfxCanvas.getContext("2d");
-    const particles = [];
+    // VFX Particles
+    const vfxCanvas = document.getElementById("vfxCanvas"), vfxCtx = vfxCanvas.getContext("2d"), particles = [];
     function resizeVfx() { vfxCanvas.width = innerWidth; vfxCanvas.height = innerHeight; }
     addEventListener("resize", resizeVfx); resizeVfx();
-
     function burstAt(x, y, count = 14) {
       const cols = ["#fde047", "#ff6b00", "#22c55e", "#38bdf8", "#f43f5e"];
       for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = 2 + Math.random() * 6;
+        const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 6;
         particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, r: 3 + Math.random() * 4, col: cols[i % cols.length] });
       }
     }
     function spawnFloatText(x, y, text) {
-      const el = document.createElement("div");
-      el.className = "float-pop";
-      el.textContent = text;
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 760);
+      const el = document.createElement("div"); el.className = "float-pop"; el.textContent = text; el.style.left = x + "px"; el.style.top = y + "px";
+      document.body.appendChild(el); setTimeout(() => el.remove(), 760);
     }
     (function loopVfx() {
       vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
       for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life -= 0.035;
+        const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life -= 0.035;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
-        vfxCtx.globalAlpha = Math.max(0, p.life);
-        vfxCtx.fillStyle = p.col;
+        vfxCtx.globalAlpha = Math.max(0, p.life); vfxCtx.fillStyle = p.col;
         vfxCtx.beginPath(); vfxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); vfxCtx.fill();
       }
-      vfxCtx.globalAlpha = 1;
-      requestAnimationFrame(loopVfx);
+      vfxCtx.globalAlpha = 1; requestAnimationFrame(loopVfx);
     })();
 
     function getLevelConfig(lvl) {
@@ -458,45 +428,28 @@
     function syncHome() {
       document.getElementById("savedLevel").textContent = maxUnlocked;
       document.getElementById("playLevelNum").textContent = currentLevel;
+      document.getElementById("lobbyMusicBtn").textContent = lobbyMusicEnabled ? "🔊 Lobby Music: ON" : "🔇 Lobby Music: OFF";
     }
 
     function createBoard(cfg) {
-      const s = cfg.size;
-      board = Array.from({ length: s }, () => Array(s).fill(null));
+      const s = cfg.size; board = Array.from({ length: s }, () => Array(s).fill(null));
       for (let r = 0; r < s; r++) for (let c = 0; c < s; c++) {
-        let item;
-        do { item = randCandy(cfg.candyTypes); }
+        let item; do { item = randCandy(cfg.candyTypes); }
         while ((c >= 2 && board[r][c-1] === item && board[r][c-2] === item) || (r >= 2 && board[r-1][c] === item && board[r-2][c] === item));
         board[r][c] = item;
       }
       if (!findHintPair()) smartShuffle(true);
     }
-
     function findMatches() {
       const s = board.length, matched = new Set();
-      for (let r = 0; r < s; r++) {
-        let run = 1;
-        for (let c = 1; c <= s; c++) {
-          if (c < s && board[r][c] && board[r][c] === board[r][c-1]) run++;
-          else { if (run >= 3) for (let k = c - run; k < c; k++) matched.add(`${r},${k}`); run = 1; }
-        }
-      }
-      for (let c = 0; c < s; c++) {
-        let run = 1;
-        for (let r = 1; r <= s; r++) {
-          if (r < s && board[r][c] && board[r][c] === board[r-1][c]) run++;
-          else { if (run >= 3) for (let k = r - run; k < r; k++) matched.add(`${k},${c}`); run = 1; }
-        }
-      }
+      for (let r = 0; r < s; r++) { let run = 1; for (let c = 1; c <= s; c++) { if (c < s && board[r][c] && board[r][c] === board[r][c-1]) run++; else { if (run >= 3) for (let k = c - run; k < c; k++) matched.add(`${r},${k}`); run = 1; } } }
+      for (let c = 0; c < s; c++) { let run = 1; for (let r = 1; r <= s; r++) { if (r < s && board[r][c] && board[r][c] === board[r-1][c]) run++; else { if (run >= 3) for (let k = r - run; k < r; k++) matched.add(`${k},${c}`); run = 1; } } }
       return matched;
     }
-
     function findHintPair() {
-      const s = board.length;
-      let best = null;
+      const s = board.length; let best = null;
       for (let r = 0; r < s; r++) for (let c = 0; c < s; c++) for (const [dr, dc] of [[0,1],[1,0]]) {
-        const nr = r + dr, nc = c + dc;
-        if (nr >= s || nc >= s) continue;
+        const nr = r + dr, nc = c + dc; if (nr >= s || nc >= s) continue;
         [board[r][c], board[nr][nc]] = [board[nr][nc], board[r][c]];
         const count = findMatches().size;
         [board[r][c], board[nr][nc]] = [board[nr][nc], board[r][c]];
@@ -504,7 +457,6 @@
       }
       return best ? best.pair : null;
     }
-
     function smartShuffle(silent = false) {
       const cfg = getLevelConfig(currentLevel), flat = board.flat();
       for (let t = 0; t < 15; t++) {
@@ -515,7 +467,6 @@
       hintPair = []; render();
       if (!silent) document.getElementById("statusToast").textContent = "Smart Shuffle complete!";
     }
-
     function updateHUD() {
       const cfg = getLevelConfig(currentLevel);
       document.getElementById("lvlLabel").textContent = currentLevel;
@@ -524,16 +475,11 @@
       document.getElementById("sizeText").textContent = `${cfg.size}×${cfg.size}`;
       document.getElementById("progressBar").style.width = `${Math.min(100, Math.round((score / cfg.target) * 100))}%`;
     }
-
     function render(matchedSet = new Set()) {
       const cfg = getLevelConfig(currentLevel), gridEl = document.getElementById("grid");
-      gridEl.className = `grid size-${cfg.size}`;
-      gridEl.style.gridTemplateColumns = `repeat(${cfg.size}, 1fr)`;
-      gridEl.innerHTML = "";
+      gridEl.className = `grid size-${cfg.size}`; gridEl.style.gridTemplateColumns = `repeat(${cfg.size}, 1fr)`; gridEl.innerHTML = "";
       for (let r = 0; r < cfg.size; r++) for (let c = 0; c < cfg.size; c++) {
-        const cell = document.createElement("div");
-        cell.className = "cell";
-        const key = `${r},${c}`;
+        const cell = document.createElement("div"); cell.className = "cell"; const key = `${r},${c}`;
         if (selected && selected.r === r && selected.c === c) cell.classList.add("selected");
         if (matchedSet.has(key)) cell.classList.add("matched");
         if (hintPair.includes(key)) cell.classList.add("hint");
@@ -544,8 +490,7 @@
           if (!touchStart || touchStart.r !== r || touchStart.c !== c) return;
           const dx = e.changedTouches[0].clientX - touchStart.x, dy = e.changedTouches[0].clientY - touchStart.y;
           if (Math.hypot(dx, dy) > 18) {
-            let nr = r, nc = c;
-            if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1; else nr += dy > 0 ? 1 : -1;
+            let nr = r, nc = c; if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1; else nr += dy > 0 ? 1 : -1;
             if (nr >= 0 && nr < cfg.size && nc >= 0 && nc < cfg.size) trySwap(r, c, nr, nc);
           }
           touchStart = null;
@@ -553,7 +498,6 @@
         gridEl.appendChild(cell);
       }
     }
-
     function onCellTap(r, c) {
       if (busy) return; hintPair = [];
       if (!selected) { selected = { r, c }; render(); return; }
@@ -561,71 +505,51 @@
       if (Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1) { const s = selected; selected = null; trySwap(s.r, s.c, r, c); }
       else { selected = { r, c }; render(); }
     }
-
     async function trySwap(r1, c1, r2, c2) {
       if (busy || movesLeft <= 0) return; busy = true;
       [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
       let matched = findMatches();
       if (!matched.size) {
-        [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
-        render();
+        [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]]; render();
         const cells = document.querySelectorAll(".cell"), s = board.length;
-        cells[r1 * s + c1]?.classList.add("shake");
-        cells[r2 * s + c2]?.classList.add("shake");
+        cells[r1 * s + c1]?.classList.add("shake"); cells[r2 * s + c2]?.classList.add("shake");
         busy = false; return;
       }
-      playSlideSound();
-      movesLeft--; combo = 0;
-      await resolveMatches(matched);
+      playSlideSound(); movesLeft--; combo = 0; await resolveMatches(matched);
       if (!findHintPair() && movesLeft > 0) smartShuffle(true);
       busy = false;
       const cfg = getLevelConfig(currentLevel);
       if (score >= cfg.target) {
-        maxUnlocked = Math.max(maxUnlocked, currentLevel + 1);
-        localStorage.setItem(STORAGE_KEY, String(maxUnlocked));
-        burstAt(innerWidth / 2, innerHeight / 2, 42);
-        spawnFloatText(innerWidth / 2, innerHeight / 2 - 20, `LEVEL ${currentLevel} CLEAR!`);
+        maxUnlocked = Math.max(maxUnlocked, currentLevel + 1); localStorage.setItem(STORAGE_KEY, String(maxUnlocked));
+        burstAt(innerWidth / 2, innerHeight / 2, 42); spawnFloatText(innerWidth / 2, innerHeight / 2 - 20, `LEVEL ${currentLevel} CLEAR!`);
         setTimeout(() => startLevel(currentLevel + 1), 950);
       } else if (movesLeft <= 0) {
         spawnFloatText(innerWidth / 2, innerHeight / 2, "RETRY!");
         setTimeout(() => startLevel(currentLevel), 850);
       }
     }
-
     async function resolveMatches(matched) {
       const cfg = getLevelConfig(currentLevel), comboBadge = document.getElementById("comboBadge");
       while (matched.size > 0) {
-        combo++;
-        const gain = matched.size * 25 * combo;
-        score += gain;
-        playMatchSound(combo);
+        combo++; const gain = matched.size * 25 * combo; score += gain; playMatchSound(combo);
         if (combo >= 2) { comboBadge.style.display = "inline-flex"; comboBadge.textContent = `🔥 ${combo}x`; }
         const cells = document.querySelectorAll(".cell");
-        matched.forEach(k => {
-          const [r, c] = k.split(",").map(Number);
-          const rect = cells[r * cfg.size + c]?.getBoundingClientRect();
-          if (rect) burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
-        });
+        matched.forEach(k => { const [r, c] = k.split(",").map(Number); const rect = cells[r * cfg.size + c]?.getBoundingClientRect(); if (rect) burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 10); });
         const mid = document.querySelector(".grid")?.getBoundingClientRect();
         if (mid) spawnFloatText(mid.left + mid.width / 2, mid.top + mid.height / 2, combo >= 2 ? `+${gain} 🔥${combo}x` : `+${gain}`);
-        render(matched); updateHUD();
-        await new Promise(r => setTimeout(r, 180));
+        render(matched); updateHUD(); await new Promise(r => setTimeout(r, 180));
         matched.forEach(k => { const [r, c] = k.split(",").map(Number); board[r][c] = null; });
         for (let c = 0; c < cfg.size; c++) {
           let w = cfg.size - 1;
           for (let r = cfg.size - 1; r >= 0; r--) if (board[r][c] !== null) { board[w][c] = board[r][c]; if (w !== r) board[r][c] = null; w--; }
           for (let r = w; r >= 0; r--) board[r][c] = randCandy(cfg.candyTypes);
         }
-        render();
-        await new Promise(r => setTimeout(r, 150));
-        matched = findMatches();
+        render(); await new Promise(r => setTimeout(r, 150)); matched = findMatches();
       }
       comboBadge.style.display = "none";
     }
-
     function startLevel(lvl) {
-      currentLevel = Math.max(1, lvl);
-      const cfg = getLevelConfig(currentLevel);
+      currentLevel = Math.max(1, lvl); const cfg = getLevelConfig(currentLevel);
       selected = null; hintPair = []; score = 0; movesLeft = cfg.moves; combo = 0; busy = false;
       createBoard(cfg); updateHUD(); render(); syncHome();
     }
@@ -635,25 +559,29 @@
       const bar = ov.querySelector(".intro-bar > div");
       bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "introFill 4.2s linear forwards";
       ov.classList.remove("hidden");
-      playIntroMusic();
+      playLobbyMusic();
       clearTimeout(introTimer);
       introTimer = setTimeout(closeIntro, 4300);
     }
     function closeIntro() {
       clearTimeout(introTimer);
-      stopIntroMusic();
       document.getElementById("introOverlay").classList.add("hidden");
+      playLobbyMusic();
     }
 
-    document.getElementById("enableIntroAudioBtn").onclick = playIntroMusic;
+    document.getElementById("enableIntroAudioBtn").onclick = () => { lobbyMusicEnabled = true; playLobbyMusic(); syncHome(); };
     document.getElementById("skipIntroBtn").onclick = closeIntro;
-    document.getElementById("replayIntroBtn").onclick = openIntro;
+    document.getElementById("lobbyMusicBtn").onclick = () => {
+      lobbyMusicEnabled = !lobbyMusicEnabled;
+      if (lobbyMusicEnabled) playLobbyMusic(); else stopLobbyMusic();
+      syncHome();
+    };
     document.getElementById("sfxToggleBtn").onclick = () => {
       sfxEnabled = !sfxEnabled;
       document.getElementById("sfxToggleBtn").textContent = sfxEnabled ? "🔊" : "🔇";
     };
     document.getElementById("playBtn").onclick = () => {
-      stopIntroMusic();
+      stopLobbyMusic();
       document.getElementById("homeScreen").classList.add("hidden");
       document.getElementById("gameScreen").classList.remove("hidden");
       startLevel(currentLevel);
@@ -662,6 +590,7 @@
       syncHome();
       document.getElementById("gameScreen").classList.add("hidden");
       document.getElementById("homeScreen").classList.remove("hidden");
+      playLobbyMusic();
     };
     document.getElementById("hintBtn").onclick = () => {
       if (busy) return;
@@ -670,6 +599,14 @@
     };
     document.getElementById("shuffleBtn").onclick = () => { if (!busy) smartShuffle(false); };
 
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stopLobbyMusic(); });
+    document.addEventListener("pointerdown", () => {
+      if (lobbyMusicEnabled && !document.getElementById("homeScreen").classList.contains("hidden") && !lobbyTuneTimer && introMusic?.paused) {
+        playLobbyMusic();
+      }
+    }, { once: true });
+
+    render3DCast();
     syncHome();
     openIntro();
   </script>
