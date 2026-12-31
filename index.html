@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chintu & Bandar Puzzle Masti</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, Arial, sans-serif;
+      background: #141824;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: #1f2638;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .tile {
+      height: 82px;
+      border: none;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 700;
+      background: #ffd166;
+      color: #141824;
+      cursor: pointer;
+    }
+    .tile.empty {
+      background: #2c354d;
+      cursor: default;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button.btn {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #06d6a0;
+      color: #0d1b1e;
+    }
+    button.btn.secondary {
+      background: #3a4663;
+      color: #fff;
+    }
+    .status {
+      margin-top: 10px;
+      min-height: 22px;
+      font-size: 14px;
+      color: #a8dadc;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div><strong>Chintu & Bandar</strong></div>
+      <div id="levelLabel">Level 1 / 10</div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="actions">
+      <button class="btn" id="hintBtn">Ad Hint (Rewarded)</button>
+      <button class="btn secondary" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="status" id="status">Tiles ko 1 se 8 order mein lagayein!</div>
+  </div>
+
+  <script>
+    const CHINTU_ADMOB = {
+      appId: "ca-app-pub-3244626656917979~6843936751",
+      rewardedHintUnitId: "ca-app-pub-3244626656917979/9633751621",
+      interstitialEveryLevels: 3
+    };
+
+    const TOTAL_LEVELS = 10;
+    let level = 1;
+    let tiles = [];
+    let adReady = false;
+
+    const boardEl = document.getElementById("board");
+    const levelEl = document.getElementById("levelLabel");
+    const statusEl = document.getElementById("status");
+
+    async function initAdMob() {
+      try {
+        const AdMob = window.Capacitor?.Plugins?.AdMob;
+        if (!AdMob) return;
+        await AdMob.initialize({ initializeForTesting: false });
+        adReady = true;
+      } catch (e) {
+        console.warn("AdMob init fallback:", e);
+      }
+    }
+
+    async function showRewardedHintAd() {
+      if (level <= 2) {
+        applyHint();
+        statusEl.textContent = "Level 1-2 mein free hint mila!";
+        return;
+      }
+      try {
+        const AdMob = window.Capacitor?.Plugins?.AdMob;
+        if (AdMob && adReady) {
+          const listener = await AdMob.addListener("onRewardedVideoReward", () => {
+            listener.remove();
+            applyHint();
+            statusEl.textContent = "Rewarded Ad poora! Hint mil gaya.";
+          });
+          await AdMob.prepareRewardVideoAd({ adId: CHINTU_ADMOB.rewardedHintUnitId });
+          await AdMob.showRewardVideoAd();
+          return;
+        }
+      } catch (e) {
+        console.warn("Rewarded ad fallback:", e);
+      }
+      applyHint();
+      statusEl.textContent = "Test/Preview mode: Hint unlock ho gaya.";
+    }
+
+    async function showSoftBreakAd(completedLevel) {
+      if (completedLevel < 3 || completedLevel % CHINTU_ADMOB.interstitialEveryLevels !== 0) {
+        return;
+      }
+      try {
+        const AdMob = window.Capacitor?.Plugins?.AdMob;
+        if (AdMob && adReady) {
+          // Soft break hook; live interstitial unit ID add karne par yahan call hoga
+          console.log("Soft break at level", completedLevel);
+        }
+      } catch (e) {}
+    }
+
+    function createLevel(lvl) {
+      level = lvl;
+      levelEl.textContent = `Level ${level} / ${TOTAL_LEVELS}`;
+      tiles = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+      const shuffles = 6 + lvl * 3;
+      for (let i = 0; i < shuffles; i++) {
+        const emptyIdx = tiles.indexOf(0);
+        const neighbors = getNeighbors(emptyIdx);
+        const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+        [tiles[emptyIdx], tiles[pick]] = [tiles[pick], tiles[emptyIdx]];
+      }
+      render();
+    }
+
+    function getNeighbors(idx) {
+      const r = Math.floor(idx / 3);
+      const c = idx % 3;
+      const out = [];
+      if (r > 0) out.push((r - 1) * 3 + c);
+      if (r < 2) out.push((r + 1) * 3 + c);
+      if (c > 0) out.push(r * 3 + (c - 1));
+      if (c < 2) out.push(r * 3 + (c + 1));
+      return out;
+    }
+
+    function applyHint() {
+      const wrongIdx = tiles.findIndex((val, i) => val !== 0 && val !== i + 1);
+      if (wrongIdx !== -1) {
+        const targetVal = wrongIdx + 1;
+        const currentIdx = tiles.indexOf(targetVal);
+        [tiles[wrongIdx], tiles[currentIdx]] = [tiles[currentIdx], tiles[wrongIdx]];
+        render();
+        checkWin();
+      }
+    }
+
+    function checkWin() {
+      const solved = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+      if (tiles.every((v, i) => v === solved[i])) {
+        const finished = level;
+        showSoftBreakAd(finished);
+        if (level < TOTAL_LEVELS) {
+          statusEl.textContent = `Level ${finished} clear! Agla level aa raha hai...`;
+          setTimeout(() => createLevel(level + 1), 700);
+        } else {
+          statusEl.textContent = "Badhai ho! Sabhi 10 levels complete!";
+        }
+      }
+    }
+
+    function render() {
+      boardEl.innerHTML = "";
+      tiles.forEach((val, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tile" + (val === 0 ? " empty" : "");
+        btn.textContent = val === 0 ? "" : val;
+        btn.onclick = () => {
+          if (val === 0) return;
+          const emptyIdx = tiles.indexOf(0);
+          if (getNeighbors(idx).includes(emptyIdx)) {
+            [tiles[idx], tiles[emptyIdx]] = [tiles[emptyIdx], tiles[idx]];
+            render();
+            checkWin();
+          }
+        };
+        boardEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById("hintBtn").onclick = showRewardedHintAd;
+    document.getElementById("resetBtn").onclick = () => createLevel(level);
+
+    initAdMob();
+    createLevel(1);
+  </script>
+</body>
+</html>
