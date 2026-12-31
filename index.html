@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chintu aur Bandar: Puzzle Masti (30 Levels)</title>
+  <title>Chintu aur Bandar: Match-3 Masti (100 Levels)</title>
   <style>
     :root {
       --bg-top: #38bdf8;
       --bg-mid: #fef3c7;
       --bg-bot: #bbf7d0;
-      --panel: rgba(255, 255, 255, 0.93);
+      --panel: rgba(255, 255, 255, 0.94);
       --ink: #1e293b;
       --accent: #ff6b00;
       --accent-dark: #c2410c;
       --ok: #16a34a;
-      --bad: #dc2626;
+      --gold: #f59e0b;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -23,109 +23,124 @@
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       color: var(--ink);
       background:
-        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.7), transparent 42%),
-        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 54%, var(--bg-bot) 100%);
+        radial-gradient(circle at 20% 8%, rgba(255,255,255,0.75), transparent 42%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
       display: flex;
       justify-content: center;
-      padding: 14px;
+      padding: 10px;
       overflow-x: hidden;
     }
     .app {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 9px;
     }
     .hud {
       background: var(--panel);
-      border-radius: 22px;
-      padding: 10px 14px;
+      border-radius: 20px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
-      border: 2px solid rgba(255,255,255,0.85);
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      border: 2px solid rgba(255,255,255,0.9);
     }
-    .brand strong { display: block; font-size: 15px; font-weight: 900; line-height: 1.1; }
-    .brand span { font-size: 11px; color: #475569; font-weight: 700; }
-    .pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .brand strong { display: block; font-size: 14px; font-weight: 900; line-height: 1.1; }
+    .brand span { font-size: 11px; color: #475569; font-weight: 700; white-space: nowrap; }
+    .pills { display: flex; gap: 5px; align-items: center; flex-wrap: nowrap; }
     .pill {
       background: #f1f5f9;
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 12px;
+      padding: 4px 9px;
+      font-size: 11px;
       font-weight: 800;
       border: 1px solid rgba(15,23,42,0.08);
+      white-space: nowrap;
     }
     .pill.combo {
       background: linear-gradient(180deg, #fde047, #f59e0b);
       color: #451a03;
       border-color: #d97706;
     }
+    .progress-wrap {
+      background: rgba(255,255,255,0.8);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(15,23,42,0.1);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #facc15, #ff6b00);
+      transition: width 220ms ease;
+    }
     .board-wrap {
       background: var(--panel);
-      border-radius: 26px;
-      padding: 14px;
-      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.18);
-      border: 2px solid rgba(255,255,255,0.85);
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+      border: 2px solid rgba(255,255,255,0.9);
     }
     .meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      font-size: 13px;
+      margin-bottom: 8px;
+      font-size: 12px;
       font-weight: 800;
     }
     .grid {
       display: grid;
-      gap: 8px;
+      gap: 4px;
       touch-action: none;
     }
-    .tile {
+    .cell {
       aspect-ratio: 1 / 1;
-      border-radius: 16px;
+      border-radius: 12px;
       background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
       border: 2px solid rgba(30,41,59,0.08);
-      border-bottom: 5px solid #cbd5e1;
-      box-shadow: 0 8px 16px rgba(15,23,42,0.12);
+      border-bottom: 4px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgba(15,23,42,0.1);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
+      font-size: clamp(20px, 6.2vw, 32px);
       cursor: pointer;
-      transition: transform 120ms ease, border-color 120ms ease;
       user-select: none;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
     }
-    .tile:active { transform: translateY(3px) scale(0.97); border-bottom-width: 2px; }
-    .tile .emo { font-size: clamp(18px, 5vw, 30px); line-height: 1; }
-    .tile .num { font-size: 10px; color: #64748b; margin-top: 2px; }
-    .tile.empty {
-      background: rgba(148,163,184,0.18);
-      border: 2px dashed rgba(100,116,139,0.35);
-      border-bottom-width: 2px;
-      box-shadow: inset 0 4px 10px rgba(15,23,42,0.08);
-      cursor: default;
+    .grid.size-7 .cell { font-size: clamp(18px, 5.2vw, 26px); border-radius: 10px; }
+    .grid.size-8 .cell { font-size: clamp(15px, 4.4vw, 22px); border-radius: 9px; border-bottom-width: 3px; }
+    .cell.selected {
+      border-color: var(--accent);
+      background: #ffedd5;
+      transform: scale(1.06);
+      z-index: 2;
     }
-    .tile.correct-pos {
+    .cell.matched {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+    .cell.hint {
       border-color: var(--ok);
-      box-shadow: 0 0 0 2px rgba(22,163,74,0.22);
+      box-shadow: 0 0 0 3px rgba(22,163,74,0.3);
     }
     .actions {
       display: grid;
-      grid-template-columns: 1fr 1.2fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
+      grid-template-columns: 1fr 1.3fr 1fr;
+      gap: 7px;
+      margin-top: 10px;
     }
     button {
       border: 0;
-      border-radius: 15px;
-      padding: 11px 10px;
+      border-radius: 13px;
+      padding: 10px 8px;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
     }
     button:active { transform: translateY(2px); }
@@ -138,6 +153,16 @@
       background: #e2e8f0;
       color: var(--ink);
       border-bottom: 4px solid #94a3b8;
+    }
+    .ad-slot-note {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      padding: 6px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.65);
+      border: 1px dashed rgba(100,116,139,0.4);
     }
     .modal {
       position: fixed;
@@ -152,10 +177,10 @@
     .modal.show { display: flex; }
     .modal-card {
       background: #fff;
-      border-radius: 26px;
-      padding: 22px;
+      border-radius: 24px;
+      padding: 20px;
       width: 100%;
-      max-width: 360px;
+      max-width: 340px;
       text-align: center;
       box-shadow: 0 20px 45px rgba(0,0,0,0.28);
     }
@@ -179,35 +204,38 @@
     <div class="hud">
       <div class="brand">
         <strong>Chintu aur Bandar</strong>
-        <span>Masti Toons Hindi • Level <span id="lvlLabel">1</span>/30</span>
+        <span>Match-3 • Level <span id="lvlLabel">1</span>/100</span>
       </div>
       <div class="pills">
-        <div class="pill" id="sizeBadge">3×3</div>
-        <div class="pill" id="timerBadge">⏱ 90s</div>
+        <div class="pill" id="movesBadge">Moves: 20</div>
         <div class="pill combo" id="comboBadge" style="display:none;">🔥 2x</div>
       </div>
     </div>
 
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
     <div class="board-wrap">
       <div class="meta">
-        <span id="statusText">Slide karke 1→N lagao!</span>
-        <span id="movesText">Moves: 0</span>
+        <span id="scoreText">Score: 0 / 300</span>
+        <span id="sizeText">6×6 Board</span>
       </div>
-      <div class="grid" id="grid"></div>
+      <div class="grid size-6" id="grid"></div>
       <div class="actions">
         <button class="btn-sec" id="prevBtn">◀ Prev</button>
-        <button class="btn-primary" id="hintBtn">💡 Smart Slide</button>
+        <button class="btn-primary" id="hintBtn">💡 Hint</button>
         <button class="btn-sec" id="nextBtn">Next ▶</button>
       </div>
     </div>
+
+    <div class="ad-slot-note" id="adNote">AdMob Test Mode Active (Banner slot reserved after approval)</div>
   </div>
 
-  <div class="modal" id="winModal">
+  <div class="modal" id="endModal">
     <div class="modal-card">
-      <div style="font-size:40px;" id="starsText">⭐⭐⭐</div>
-      <h2 style="margin:8px 0 4px;">Level Clear!</h2>
-      <p id="winSummary" style="margin:0 0 14px;color:#475569;font-weight:700;"></p>
-      <button class="btn-primary" style="width:100%;" id="modalNextBtn">Agla Level ▶</button>
+      <div style="font-size:38px;" id="modalStars">⭐⭐⭐</div>
+      <h2 style="margin:6px 0 4px;" id="modalTitle">Level Clear!</h2>
+      <p id="modalSummary" style="margin:0 0 14px;color:#475569;font-weight:700;"></p>
+      <button class="btn-primary" style="width:100%;" id="modalBtn">Agla Level ▶</button>
     </div>
   </div>
 
@@ -217,197 +245,300 @@
     const ADMOB_STATE = {
       approved: false,
       rewardedUnit: "level_hint_rewarded",
+      interstitialEveryLevels: 3,
       canShowRealAds() {
         return !USE_TEST_AD && this.approved;
       }
     };
 
-    const ICONS = [
-      "🐒","👦","🐕","🍌","🥭","🍎","🏏","⚽","🍦","🍕","🎉","⭐",
-      "🚂","🎈","🥁","👑","🦊","🦉","🐯","🍉","🍇","🍪","🚀","🎯"
-    ];
-
-    const LEVELS = Array.from({ length: 30 }, (_, i) => {
+    const CANDIES = ["🐒", "👦", "🐕", "🍌", "🥭", "🍎", "🍦"];
+    const LEVELS = Array.from({ length: 100 }, (_, i) => {
       const level = i + 1;
-      const size = level <= 10 ? 3 : (level <= 20 ? 4 : 5);
-      const time = size === 3 ? 85 + level * 4 : (size === 4 ? 140 + (level - 10) * 8 : 220 + (level - 20) * 12);
-      return { level, size, time };
+      const size = level <= 20 ? 6 : (level <= 60 ? 7 : 8);
+      const candyTypes = level <= 15 ? 5 : (level <= 50 ? 6 : 7);
+      const target = 280 + level * 45;
+      const moves = size === 6 ? 20 + Math.floor(level / 5) : (size === 7 ? 24 + Math.floor((level - 20) / 10) : 28 + Math.floor((level - 60) / 10));
+      return { level, size, candyTypes, target, moves };
     });
 
     let currentLevel = 1;
     let board = [];
-    let moves = 0;
+    let selected = null;
+    let score = 0;
+    let movesLeft = 20;
+    let busy = false;
     let combo = 0;
-    let timeLeft = 90;
-    let timerId = null;
     let touchStart = null;
+    let hintPair = [];
 
     const gridEl = document.getElementById("grid");
     const lvlLabel = document.getElementById("lvlLabel");
-    const sizeBadge = document.getElementById("sizeBadge");
-    const timerBadge = document.getElementById("timerBadge");
+    const movesBadge = document.getElementById("movesBadge");
     const comboBadge = document.getElementById("comboBadge");
-    const movesText = document.getElementById("movesText");
-    const winModal = document.getElementById("winModal");
+    const scoreText = document.getElementById("scoreText");
+    const sizeText = document.getElementById("sizeText");
+    const progressBar = document.getElementById("progressBar");
+    const endModal = document.getElementById("endModal");
+
+    function randCandy(types) {
+      return CANDIES[Math.floor(Math.random() * types)];
+    }
 
     function spawnConfetti() {
       const colors = ["#ff6b00","#facc15","#22c55e","#38bdf8","#ec4899"];
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 24; i++) {
         const d = document.createElement("div");
         d.className = "confetti";
         d.style.left = Math.random() * 100 + "vw";
         d.style.background = colors[i % colors.length];
         d.style.animationDelay = (Math.random() * 0.25) + "s";
         document.body.appendChild(d);
-        setTimeout(() => d.remove(), 1500);
+        setTimeout(() => d.remove(), 1400);
       }
     }
 
-    function isSolvable(arr, size) {
-      const flat = arr.filter(x => x !== 0);
-      let inv = 0;
-      for (let i = 0; i < flat.length; i++) {
-        for (let j = i + 1; j < flat.length; j++) {
-          if (flat[i] > flat[j]) inv++;
+    function createInitialBoard(cfg) {
+      const s = cfg.size;
+      board = Array.from({ length: s }, () => Array(s).fill(null));
+      for (let r = 0; r < s; r++) {
+        for (let c = 0; c < s; c++) {
+          let item;
+          do {
+            item = randCandy(cfg.candyTypes);
+          } while (
+            (c >= 2 && board[r][c - 1] === item && board[r][c - 2] === item) ||
+            (r >= 2 && board[r - 1][c] === item && board[r - 2][c] === item)
+          );
+          board[r][c] = item;
         }
       }
-      if (size % 2 === 1) return inv % 2 === 0;
-      const emptyRowFromBottom = size - Math.floor(arr.indexOf(0) / size);
-      return (inv + emptyRowFromBottom) % 2 === 1;
     }
 
-    function makeBoard(size) {
-      const total = size * size;
-      const solved = Array.from({ length: total }, (_, i) => (i + 1) % total);
-      let arr = [...solved];
-      do {
-        arr = [...solved];
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-      } while (!isSolvable(arr, size) || arr.every((v, i) => v === solved[i]));
-      return arr;
-    }
-
-    function startLevel(lvl) {
-      currentLevel = Math.max(1, Math.min(30, lvl));
+    function updateHUD() {
       const cfg = LEVELS[currentLevel - 1];
-      clearInterval(timerId);
-      board = makeBoard(cfg.size);
-      moves = 0;
-      combo = 0;
-      timeLeft = cfg.time;
-
       lvlLabel.textContent = currentLevel;
-      sizeBadge.textContent = `${cfg.size}×${cfg.size}`;
-      movesText.textContent = "Moves: 0";
-      timerBadge.textContent = `⏱ ${timeLeft}s`;
-      comboBadge.style.display = "none";
-      gridEl.style.gridTemplateColumns = `repeat(${cfg.size}, 1fr)`;
-      render();
-
-      timerId = setInterval(() => {
-        timeLeft--;
-        timerBadge.textContent = `⏱ ${timeLeft}s`;
-        if (timeLeft <= 0) {
-          clearInterval(timerId);
-          startLevel(currentLevel);
-        }
-      }, 1000);
+      movesBadge.textContent = `Moves: ${movesLeft}`;
+      scoreText.textContent = `Score: ${score} / ${cfg.target}`;
+      sizeText.textContent = `${cfg.size}×${cfg.size} Board`;
+      const pct = Math.min(100, Math.round((score / cfg.target) * 100));
+      progressBar.style.width = `${pct}%`;
     }
 
-    function render() {
+    function render(matchedSet = new Set()) {
       const cfg = LEVELS[currentLevel - 1];
+      gridEl.className = `grid size-${cfg.size}`;
+      gridEl.style.gridTemplateColumns = `repeat(${cfg.size}, 1fr)`;
       gridEl.innerHTML = "";
-      board.forEach((val, idx) => {
-        const tile = document.createElement("div");
-        tile.className = "tile";
-        if (val === 0) {
-          tile.classList.add("empty");
-        } else {
-          if (val === idx + 1) tile.classList.add("correct-pos");
-          const emo = ICONS[(val - 1) % ICONS.length];
-          tile.innerHTML = `<div class="emo">${emo}</div><div class="num">${val}</div>`;
-          tile.onclick = () => trySlide(idx, cfg.size);
-          tile.addEventListener("touchstart", e => {
-            touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, idx };
+      for (let r = 0; r < cfg.size; r++) {
+        for (let c = 0; c < cfg.size; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const key = `${r},${c}`;
+          if (selected && selected.r === r && selected.c === c) cell.classList.add("selected");
+          if (matchedSet.has(key)) cell.classList.add("matched");
+          if (hintPair.includes(key)) cell.classList.add("hint");
+          cell.textContent = board[r][c] || "";
+          cell.onclick = () => onCellTap(r, c);
+          cell.addEventListener("touchstart", e => {
+            touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, r, c };
           }, { passive: true });
-          tile.addEventListener("touchend", e => {
-            if (!touchStart || touchStart.idx !== idx) return;
+          cell.addEventListener("touchend", e => {
+            if (!touchStart || touchStart.r !== r || touchStart.c !== c) return;
             const dx = e.changedTouches[0].clientX - touchStart.x;
             const dy = e.changedTouches[0].clientY - touchStart.y;
-            if (Math.hypot(dx, dy) > 16) trySlide(idx, cfg.size);
+            if (Math.hypot(dx, dy) > 18) {
+              let nr = r, nc = c;
+              if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1;
+              else nr += dy > 0 ? 1 : -1;
+              if (nr >= 0 && nr < cfg.size && nc >= 0 && nc < cfg.size) trySwap(r, c, nr, nc);
+            }
             touchStart = null;
           });
+          gridEl.appendChild(cell);
         }
-        gridEl.appendChild(tile);
-      });
+      }
     }
 
-    function trySlide(idx, size) {
-      const emptyIdx = board.indexOf(0);
-      const r1 = Math.floor(idx / size), c1 = idx % size;
-      const r2 = Math.floor(emptyIdx / size), c2 = emptyIdx % size;
-      if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+    function findMatches() {
+      const s = board.length;
+      const matched = new Set();
+      for (let r = 0; r < s; r++) {
+        let run = 1;
+        for (let c = 1; c <= s; c++) {
+          if (c < s && board[r][c] && board[r][c] === board[r][c - 1]) run++;
+          else {
+            if (run >= 3) {
+              for (let k = c - run; k < c; k++) matched.add(`${r},${k}`);
+            }
+            run = 1;
+          }
+        }
+      }
+      for (let c = 0; c < s; c++) {
+        let run = 1;
+        for (let r = 1; r <= s; r++) {
+          if (r < s && board[r][c] && board[r][c] === board[r - 1][c]) run++;
+          else {
+            if (run >= 3) {
+              for (let k = r - run; k < r; k++) matched.add(`${k},${c}`);
+            }
+            run = 1;
+          }
+        }
+      }
+      return matched;
+    }
 
-      const wasCorrect = board[idx] === idx + 1;
-      [board[idx], board[emptyIdx]] = [board[emptyIdx], board[idx]];
-      moves++;
-      movesText.textContent = `Moves: ${moves}`;
+    function onCellTap(r, c) {
+      if (busy) return;
+      hintPair = [];
+      if (!selected) {
+        selected = { r, c };
+        render();
+        return;
+      }
+      if (selected.r === r && selected.c === c) {
+        selected = null;
+        render();
+        return;
+      }
+      const dist = Math.abs(selected.r - r) + Math.abs(selected.c - c);
+      if (dist === 1) {
+        const sr = selected.r, sc = selected.c;
+        selected = null;
+        trySwap(sr, sc, r, c);
+      } else {
+        selected = { r, c };
+        render();
+      }
+    }
 
-      if (!wasCorrect && board[emptyIdx] === emptyIdx + 1) {
+    async function trySwap(r1, c1, r2, c2) {
+      if (busy || movesLeft <= 0) return;
+      busy = true;
+      hintPair = [];
+      [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+      let matched = findMatches();
+      if (matched.size === 0) {
+        [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+        render();
+        busy = false;
+        return;
+      }
+      movesLeft--;
+      combo = 0;
+      await resolveMatches(matched);
+      busy = false;
+      checkEndState();
+    }
+
+    async function resolveMatches(matched) {
+      const cfg = LEVELS[currentLevel - 1];
+      while (matched.size > 0) {
         combo++;
+        score += matched.size * 20 * combo;
         if (combo >= 2) {
           comboBadge.style.display = "inline-flex";
           comboBadge.textContent = `🔥 ${combo}x`;
         }
-      } else {
-        combo = 0;
-        comboBadge.style.display = "none";
-      }
+        render(matched);
+        updateHUD();
+        await new Promise(res => setTimeout(res, 180));
 
-      render();
-      if (board.every((v, i) => v === (i + 1) % (size * size))) finishLevel();
+        matched.forEach(key => {
+          const [r, c] = key.split(",").map(Number);
+          board[r][c] = null;
+        });
+
+        for (let c = 0; c < cfg.size; c++) {
+          let write = cfg.size - 1;
+          for (let r = cfg.size - 1; r >= 0; r--) {
+            if (board[r][c] !== null) {
+              board[write][c] = board[r][c];
+              if (write !== r) board[r][c] = null;
+              write--;
+            }
+          }
+          for (let r = write; r >= 0; r--) {
+            board[r][c] = randCandy(cfg.candyTypes);
+          }
+        }
+        render();
+        await new Promise(res => setTimeout(res, 160));
+        matched = findMatches();
+      }
+      comboBadge.style.display = "none";
     }
 
-    function finishLevel() {
-      clearInterval(timerId);
-      spawnConfetti();
+    function checkEndState() {
       const cfg = LEVELS[currentLevel - 1];
-      const par = cfg.size === 3 ? 32 : (cfg.size === 4 ? 75 : 140);
-      const stars = moves <= par ? "⭐⭐⭐" : (moves <= par * 1.5 ? "⭐⭐" : "⭐");
-      document.getElementById("starsText").textContent = stars;
-      document.getElementById("winSummary").textContent = `Level ${currentLevel}/30 clear in ${moves} moves (${timeLeft}s left).`;
-      winModal.classList.add("show");
+      if (score >= cfg.target) {
+        spawnConfetti();
+        document.getElementById("modalStars").textContent = movesLeft >= 8 ? "⭐⭐⭐" : (movesLeft >= 4 ? "⭐⭐" : "⭐");
+        document.getElementById("modalTitle").textContent = `Level ${currentLevel} Clear!`;
+        document.getElementById("modalSummary").textContent = `Score: ${score}/${cfg.target} • Moves left: ${movesLeft}`;
+        const btn = document.getElementById("modalBtn");
+        btn.textContent = currentLevel < 100 ? "Agla Level ▶" : "Replay Level 1";
+        btn.onclick = () => {
+          endModal.classList.remove("show");
+          startLevel(currentLevel < 100 ? currentLevel + 1 : 1);
+        };
+        endModal.classList.add("show");
+      } else if (movesLeft <= 0) {
+        document.getElementById("modalStars").textContent = "😅";
+        document.getElementById("modalTitle").textContent = "Moves Khatam!";
+        document.getElementById("modalSummary").textContent = `Score: ${score}/${cfg.target}. Dobara try karein!`;
+        const btn = document.getElementById("modalBtn");
+        btn.textContent = "Retry Level";
+        btn.onclick = () => {
+          endModal.classList.remove("show");
+          startLevel(currentLevel);
+        };
+        endModal.classList.add("show");
+      }
+    }
+
+    function findHintPair() {
+      const s = board.length;
+      for (let r = 0; r < s; r++) {
+        for (let c = 0; c < s; c++) {
+          const dirs = [[0,1],[1,0]];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr < s && nc < s) {
+              [board[r][c], board[nr][nc]] = [board[nr][nc], board[r][c]];
+              const ok = findMatches().size > 0;
+              [board[r][c], board[nr][nc]] = [board[nr][nc], board[r][c]];
+              if (ok) return [`${r},${c}`, `${nr},${nc}`];
+            }
+          }
+        }
+      }
+      return [];
+    }
+
+    function startLevel(lvl) {
+      currentLevel = Math.max(1, Math.min(100, lvl));
+      const cfg = LEVELS[currentLevel - 1];
+      selected = null;
+      hintPair = [];
+      score = 0;
+      movesLeft = cfg.moves;
+      combo = 0;
+      busy = false;
+      comboBadge.style.display = "none";
+      createInitialBoard(cfg);
+      updateHUD();
+      render();
     }
 
     document.getElementById("hintBtn").onclick = () => {
-      // Test-mode smart hint; real rewarded ad stays gated by ADMOB_STATE.canShowRealAds()
-      const cfg = LEVELS[currentLevel - 1];
-      const emptyIdx = board.indexOf(0);
-      const r2 = Math.floor(emptyIdx / cfg.size), c2 = emptyIdx % cfg.size;
-      const neighbors = board.map((v, i) => ({ v, i })).filter(({ v, i }) => {
-        if (v === 0) return false;
-        const r1 = Math.floor(i / cfg.size), c1 = i % cfg.size;
-        return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
-      });
-      if (!neighbors.length) return;
-      neighbors.sort((a, b) => {
-        const targetA = a.v - 1, targetB = b.v - 1;
-        const distA = Math.abs(Math.floor(targetA / cfg.size) - r2) + Math.abs((targetA % cfg.size) - c2);
-        const distB = Math.abs(Math.floor(targetB / cfg.size) - r2) + Math.abs((targetB % cfg.size) - c2);
-        return distA - distB;
-      });
-      trySlide(neighbors[0].i, cfg.size);
+      if (busy) return;
+      hintPair = findHintPair();
+      render();
     };
-
     document.getElementById("prevBtn").onclick = () => startLevel(currentLevel - 1);
     document.getElementById("nextBtn").onclick = () => startLevel(currentLevel + 1);
-    document.getElementById("modalNextBtn").onclick = () => {
-      winModal.classList.remove("show");
-      startLevel(currentLevel < 30 ? currentLevel + 1 : 1);
-    };
 
     startLevel(1);
   </script>
